@@ -121,9 +121,10 @@ test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies
     assert.match(builtIndex, /Article 3/);
     assert.doesNotMatch(builtIndex, /Article 4/);
     assert.doesNotMatch(builtIndex, /Second paragraph/);
+    assert.match(builtIndex, /Read full article &rarr;/);
     assert.match(
       builtIndex,
-      /<footer class="articles-footer">[\s\S]*href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\?discussions_q=is%3Aopen\+sort%3Adate_created"[\s\S]*View all articles on GitHub Discussions/,
+      /<footer class="articles-footer">[\s\S]*href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\?discussions_q=is%3Aopen\+sort%3Adate_created"[\s\S]*>All Articles<\/a>/,
     );
 
     const builtFeed = fs.readFileSync(path.join(tmpOut, "feed.xml"), "utf8");

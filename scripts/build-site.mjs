@@ -235,7 +235,7 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     }
 
     lines.push(
-      `            <a href="${url}" class="article-read-more">Read article on GitHub Discussions &rarr;</a>`,
+      `            <a href="${url}" class="article-read-more">Read full article &rarr;</a>`,
       "          </article>",
     );
 
@@ -247,7 +247,7 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     ...items,
     "        </div>",
     '        <footer class="articles-footer">',
-    `          <a href="${escapeHtml(discussionsUrl)}" class="articles-all-link">View all articles on GitHub Discussions &rarr;</a>`,
+    `          <a href="${escapeHtml(discussionsUrl)}" class="articles-all-link">All Articles</a>`,
     "        </footer>",
   ].join("\n");
 }
