@@ -9,8 +9,14 @@ on:
       - created
       - edited
       - deleted
+      - closed
+      - reopened
+      - labeled
+      - unlabeled
       - category_changed
       - transferred
+  schedule:
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:

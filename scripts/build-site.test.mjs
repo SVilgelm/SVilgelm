@@ -5,11 +5,14 @@ import path from "node:path";
 import test from "node:test";
 import {
   buildSite,
+  estimateReadingTimeMinutes,
   extractFirstParagraph,
   formatDisplayDate,
   generateRssFeed,
   injectBlogSection,
+  injectProjectsSection,
   renderArticlesHtml,
+  renderProjectsHtml,
   sanitizeInlineHtml,
 } from "./build-site.mjs";
 
@@ -48,6 +51,46 @@ test("extractFirstParagraph falls back to bodyText when no <p> exists", () => {
 test("formatDisplayDate formats ISO date in UTC", () => {
   assert.equal(formatDisplayDate("2026-11-29T19:00:00Z"), "Nov 29, 2026");
   assert.equal(formatDisplayDate("invalid"), "");
+});
+
+test("estimateReadingTimeMinutes estimates minutes from text or HTML", () => {
+  assert.equal(estimateReadingTimeMinutes("", ""), null);
+  assert.equal(estimateReadingTimeMinutes("Short post."), 1);
+  assert.equal(
+    estimateReadingTimeMinutes(Array.from({ length: 620 }, () => "word").join(" ")),
+    3,
+  );
+  assert.equal(
+    estimateReadingTimeMinutes("", "<p>Fallback from <strong>HTML</strong>.</p>"),
+    1,
+  );
+});
+
+test("renderArticlesHtml renders reading time, comments, labels, and footer", () => {
+  const html = renderArticlesHtml(
+    [
+      {
+        title: "Rust Post",
+        url: "https://github.com/SVilgelm/SVilgelm/discussions/15",
+        createdAt: "2026-11-30T07:00:21Z",
+        bodyHTML: "<p>First paragraph.</p>",
+        bodyText: Array.from({ length: 400 }, () => "rust").join(" "),
+        labels: { nodes: [{ name: "Rust" }, { name: "CLI & <Tools>" }] },
+        comments: { totalCount: 2 },
+      },
+    ],
+    {
+      discussionsUrl:
+        "https://github.com/SVilgelm/SVilgelm/discussions?discussions_q=is%3Aopen+sort%3Adate_created",
+    },
+  );
+  assert.match(html, /Nov 30, 2026/);
+  assert.match(html, /2 min read/);
+  assert.match(html, /2 comments/);
+  assert.match(html, /<li class="article-tag">Rust<\/li>/);
+  assert.match(html, /<li class="article-tag">CLI &amp; &lt;Tools&gt;<\/li>/);
+  assert.match(html, />All Articles<\/a>/);
+  assert.doesNotMatch(html, /articles-rss-link/);
 });
 
 test("renderArticlesHtml renders fallback when there are no posts", () => {
@@ -97,6 +140,46 @@ test("injectBlogSection replaces markers and rejects missing markers", () => {
   assert.throws(() => injectBlogSection("<html></html>", "<div>x</div>"));
 });
 
+test("renderProjectsHtml renders pinned repositories and handles empty descriptions", () => {
+  assert.equal(renderProjectsHtml([]), "");
+
+  const html = renderProjectsHtml([
+    {
+      name: "roas",
+      nameWithOwner: "sv-tools/roas",
+      description: "Rust   OpenAPI & <AsyncAPI> CLI",
+      url: "https://github.com/sv-tools/roas",
+      primaryLanguage: { name: "Rust" },
+    },
+    {
+      name: "drive-tracker",
+      nameWithOwner: "sv-garmin/drive-tracker",
+      description: null,
+      url: "https://github.com/sv-garmin/drive-tracker",
+      primaryLanguage: { name: "Monkey C" },
+    },
+  ]);
+
+  assert.match(html, /Featured Projects/);
+  assert.match(html, /sv-tools\/roas/);
+  assert.match(html, /Rust OpenAPI &amp; &lt;AsyncAPI&gt; CLI/);
+  assert.match(html, /sv-garmin\/drive-tracker/);
+  assert.doesNotMatch(html, /drive-tracker[\s\S]*project-card-desc/);
+});
+
+test("injectProjectsSection replaces markers and rejects missing markers", () => {
+  const template =
+    "before\n        <!-- PROJECTS:START -->\nold\n        <!-- PROJECTS:END -->\nafter";
+  const output = injectProjectsSection(template, "        <div>projects</div>");
+  assert.match(output, /<div>projects<\/div>/);
+  assert.doesNotMatch(output, /\bold\b/);
+
+  const emptyOutput = injectProjectsSection(template, "");
+  assert.doesNotMatch(emptyOutput, /\bold\b/);
+
+  assert.throws(() => injectProjectsSection("<html></html>", "<div>x</div>"));
+});
+
 test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies only static assets", async () => {
   const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), "svilgelm-site-"));
   try {
@@ -111,9 +194,24 @@ test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies
       bodyText: `First paragraph of article ${n}.\n\nSecond paragraph ${n}.`,
     }));
 
-    const summary = await buildSite({ outDir: tmpOut, posts: samplePosts });
+    const sampleProjects = [
+      {
+        name: "roas",
+        nameWithOwner: "sv-tools/roas",
+        description: "OpenAPI validator in Rust",
+        url: "https://github.com/sv-tools/roas",
+        primaryLanguage: { name: "Rust" },
+      },
+    ];
+
+    const summary = await buildSite({
+      outDir: tmpOut,
+      posts: samplePosts,
+      projects: sampleProjects,
+    });
     assert.equal(summary.homepagePosts, 3);
     assert.equal(summary.feedPosts, 4);
+    assert.equal(summary.pinnedProjects, 1);
 
     const builtIndex = fs.readFileSync(path.join(tmpOut, "index.html"), "utf8");
     assert.match(builtIndex, /Article 1/);
@@ -126,6 +224,8 @@ test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies
       builtIndex,
       /<footer class="articles-footer">[\s\S]*href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\?discussions_q=is%3Aopen\+sort%3Adate_created"[\s\S]*>All Articles<\/a>/,
     );
+    assert.match(builtIndex, /OpenAPI validator in Rust/);
+    assert.doesNotMatch(builtIndex, /sv-garmin\/drive-tracker/);
 
     const builtFeed = fs.readFileSync(path.join(tmpOut, "feed.xml"), "utf8");
     assert.match(builtFeed, /Article 4/);
@@ -144,12 +244,13 @@ test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies
 test("buildSite links empty blog fallback to discussions sorted by date_created", async () => {
   const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), "svilgelm-site-empty-"));
   try {
-    await buildSite({ outDir: tmpOut, posts: [] });
+    await buildSite({ outDir: tmpOut, posts: [], projects: [] });
     const builtIndex = fs.readFileSync(path.join(tmpOut, "index.html"), "utf8");
     assert.match(
       builtIndex,
       /href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\?discussions_q=is%3Aopen\+sort%3Adate_created"/,
     );
+    assert.doesNotMatch(builtIndex, /<div class="projects-block">/);
   } finally {
     fs.rmSync(tmpOut, { recursive: true, force: true });
   }

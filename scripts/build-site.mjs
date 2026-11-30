@@ -31,6 +31,8 @@ const STATIC_ENTRIES = [
 
 const BLOG_START_MARKER = "<!-- BLOG:START -->";
 const BLOG_END_MARKER = "<!-- BLOG:END -->";
+const PROJECTS_START_MARKER = "<!-- PROJECTS:START -->";
+const PROJECTS_END_MARKER = "<!-- PROJECTS:END -->";
 
 const CATEGORIES_QUERY = `
   query ($owner: String!, $repo: String!) {
@@ -52,6 +54,7 @@ const DISCUSSIONS_QUERY = `
       discussions(
         first: $first
         categoryId: $categoryId
+        states: [OPEN]
         orderBy: { field: CREATED_AT, direction: DESC }
       ) {
         nodes {
@@ -63,6 +66,34 @@ const DISCUSSIONS_QUERY = `
           updatedAt
           bodyHTML
           bodyText
+          labels(first: 5) {
+            nodes {
+              name
+            }
+          }
+          comments {
+            totalCount
+          }
+        }
+      }
+    }
+  }
+`;
+
+const PINNED_PROJECTS_QUERY = `
+  query ($owner: String!) {
+    user(login: $owner) {
+      pinnedItems(first: 6, types: REPOSITORY) {
+        nodes {
+          ... on Repository {
+            name
+            nameWithOwner
+            description
+            url
+            primaryLanguage {
+              name
+            }
+          }
         }
       }
     }
@@ -186,6 +217,14 @@ export function extractFirstParagraph(bodyHTML, bodyText = "") {
   return escapeHtml(truncated);
 }
 
+export function estimateReadingTimeMinutes(bodyText = "", bodyHTML = "") {
+  const source = String(bodyText ?? "").trim() || stripTags(bodyHTML);
+  if (!source) return null;
+  const words = source.split(/\s+/).filter(Boolean).length;
+  if (words === 0) return null;
+  return Math.max(1, Math.round(words / 200));
+}
+
 export function formatDisplayDate(isoDate) {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return "";
@@ -212,14 +251,46 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     const url = escapeHtml(post.url);
     const isoDate = escapeHtml(post.createdAt);
     const displayDate = escapeHtml(formatDisplayDate(post.createdAt));
+    const readingMinutes = estimateReadingTimeMinutes(
+      post.bodyText,
+      post.bodyHTML,
+    );
+    const commentCount = Number(post.comments?.totalCount ?? 0);
+    const labels = (post.labels?.nodes ?? [])
+      .map((label) => String(label?.name ?? "").trim())
+      .filter(Boolean);
     const excerptHtml = extractFirstParagraph(post.bodyHTML, post.bodyText);
 
     const lines = ['          <article class="article-card">'];
 
+    const metaParts = [];
     if (displayDate) {
-      lines.push(
-        `            <time datetime="${isoDate}" class="article-meta">${displayDate}</time>`,
-      );
+      metaParts.push(`<time datetime="${isoDate}">${displayDate}</time>`);
+    }
+    if (readingMinutes) {
+      metaParts.push(`<span>${readingMinutes} min read</span>`);
+    }
+    if (commentCount > 0) {
+      const commentWord = commentCount === 1 ? "comment" : "comments";
+      metaParts.push(`<span>${commentCount} ${commentWord}</span>`);
+    }
+
+    if (metaParts.length > 0 || labels.length > 0) {
+      lines.push('            <div class="article-meta">');
+      if (metaParts.length > 0) {
+        lines.push(
+          `              <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}</div>`,
+        );
+      }
+      if (labels.length > 0) {
+        const tagItems = labels
+          .map((name) => `<li class="article-tag">${escapeHtml(name)}</li>`)
+          .join("");
+        lines.push(
+          `              <ul class="article-tags" aria-label="Topics">${tagItems}</ul>`,
+        );
+      }
+      lines.push("            </div>");
     }
 
     lines.push(
@@ -252,19 +323,85 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
   ].join("\n");
 }
 
-export function injectBlogSection(indexHtml, renderedHtml) {
-  const startIdx = indexHtml.indexOf(BLOG_START_MARKER);
-  const endIdx = indexHtml.indexOf(BLOG_END_MARKER);
+export function renderProjectsHtml(projects) {
+  const validProjects = (projects ?? []).filter((project) => project?.url);
+  if (!validProjects.length) {
+    return "";
+  }
+
+  const cards = validProjects.map((project) => {
+    const title = escapeHtml(project.nameWithOwner || project.name);
+    const url = escapeHtml(project.url);
+    const language = escapeHtml(project.primaryLanguage?.name ?? "");
+    const description = escapeHtml(
+      String(project.description ?? "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+
+    const lines = [
+      `            <a class="project-card" href="${url}">`,
+      '              <div class="project-card-header">',
+      `                <span class="project-card-title">${title}</span>`,
+    ];
+
+    if (language) {
+      lines.push(`                <span class="project-card-lang">${language}</span>`);
+    }
+
+    lines.push("              </div>");
+
+    if (description) {
+      lines.push(`              <p class="project-card-desc">${description}</p>`);
+    }
+
+    lines.push("            </a>");
+    return lines.join("\n");
+  });
+
+  return [
+    '        <div class="projects-block">',
+    '          <h3 class="subsection-title">Featured Projects</h3>',
+    '          <div class="projects-grid">',
+    ...cards,
+    "          </div>",
+    "        </div>",
+  ].join("\n");
+}
+
+function injectMarkedSection(indexHtml, startMarker, endMarker, renderedHtml) {
+  const startIdx = indexHtml.indexOf(startMarker);
+  const endIdx = indexHtml.indexOf(endMarker);
 
   if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
     throw new Error(
-      `Missing ${BLOG_START_MARKER} / ${BLOG_END_MARKER} markers in index.html`,
+      `Missing ${startMarker} / ${endMarker} markers in index.html`,
     );
   }
 
-  const before = indexHtml.slice(0, startIdx + BLOG_START_MARKER.length);
+  const before = indexHtml.slice(0, startIdx + startMarker.length);
   const after = indexHtml.slice(endIdx);
-  return `${before}\n${renderedHtml}\n        ${after}`;
+  return renderedHtml
+    ? `${before}\n${renderedHtml}\n        ${after}`
+    : `${before}\n        ${after}`;
+}
+
+export function injectBlogSection(indexHtml, renderedHtml) {
+  return injectMarkedSection(
+    indexHtml,
+    BLOG_START_MARKER,
+    BLOG_END_MARKER,
+    renderedHtml,
+  );
+}
+
+export function injectProjectsSection(indexHtml, renderedHtml) {
+  return injectMarkedSection(
+    indexHtml,
+    PROJECTS_START_MARKER,
+    PROJECTS_END_MARKER,
+    renderedHtml,
+  );
 }
 
 export function generateRssFeed(posts, config = DEFAULT_CONFIG) {
@@ -386,10 +523,26 @@ export async function fetchBlogPosts({
   return discussionsData?.repository?.discussions?.nodes ?? [];
 }
 
+export async function fetchPinnedProjects({
+  owner = DEFAULT_CONFIG.owner,
+  token = process.env.GITHUB_TOKEN,
+} = {}) {
+  if (!token) {
+    throw new Error(
+      "GITHUB_TOKEN is required to fetch pinned GitHub repositories. " +
+        "Set GITHUB_TOKEN (e.g., GITHUB_TOKEN=$(gh auth token)) or pass --projects-file <path>.",
+    );
+  }
+
+  const data = await graphqlRequest(PINNED_PROJECTS_QUERY, { owner }, token);
+  return (data?.user?.pinnedItems?.nodes ?? []).filter((node) => node?.url);
+}
+
 export async function buildSite({
   rootDir = DEFAULT_ROOT_DIR,
   outDir = DEFAULT_CONFIG.outDir,
   posts,
+  projects,
   config = DEFAULT_CONFIG,
 } = {}) {
   const resolvedOutDir = path.isAbsolute(outDir)
@@ -399,6 +552,18 @@ export async function buildSite({
   const allPosts = posts ?? (await fetchBlogPosts(config));
   const latestPosts = allPosts.slice(0, config.homepagePostLimit);
   const feedPosts = allPosts.slice(0, config.feedPostLimit);
+
+  let pinnedProjects = projects;
+  if (pinnedProjects === undefined) {
+    try {
+      pinnedProjects = await fetchPinnedProjects(config);
+    } catch (error) {
+      console.warn(
+        `Warning: could not fetch pinned projects (${error.message}); keeping fallback HTML.`,
+      );
+      pinnedProjects = null;
+    }
+  }
 
   fs.rmSync(resolvedOutDir, { recursive: true, force: true });
   fs.mkdirSync(resolvedOutDir, { recursive: true });
@@ -413,7 +578,13 @@ export async function buildSite({
   const discussionsUrl = `https://github.com/${config.owner}/${config.repo}/discussions?discussions_q=is%3Aopen+sort%3Adate_created`;
   const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
   const renderedBlog = renderArticlesHtml(latestPosts, { discussionsUrl });
-  const builtIndexHtml = injectBlogSection(indexHtml, renderedBlog);
+  let builtIndexHtml = injectBlogSection(indexHtml, renderedBlog);
+  if (pinnedProjects !== null) {
+    builtIndexHtml = injectProjectsSection(
+      builtIndexHtml,
+      renderProjectsHtml(pinnedProjects),
+    );
+  }
 
   fs.writeFileSync(
     path.join(resolvedOutDir, "index.html"),
@@ -429,6 +600,7 @@ export async function buildSite({
     totalPosts: allPosts.length,
     homepagePosts: latestPosts.length,
     feedPosts: feedPosts.length,
+    pinnedProjects: pinnedProjects?.length ?? null,
   };
 }
 
@@ -438,6 +610,9 @@ function parseCliArgs(argv) {
     const arg = argv[i];
     if (arg === "--posts-file") {
       args.postsFile = argv[i + 1];
+      i += 1;
+    } else if (arg === "--projects-file") {
+      args.projectsFile = argv[i + 1];
       i += 1;
     } else if (arg === "--out-dir") {
       args.outDir = argv[i + 1];
@@ -452,13 +627,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const posts = cli.postsFile
     ? JSON.parse(fs.readFileSync(cli.postsFile, "utf8"))
     : undefined;
+  const projects = cli.projectsFile
+    ? JSON.parse(fs.readFileSync(cli.projectsFile, "utf8"))
+    : undefined;
 
   const result = await buildSite({
     outDir: cli.outDir ?? DEFAULT_CONFIG.outDir,
     posts,
+    projects,
   });
 
   console.log(
-    `Built site to ${result.outDir} (${result.homepagePosts} homepage posts, ${result.feedPosts} RSS items).`,
+    `Built site to ${result.outDir} (${result.homepagePosts} homepage posts, ${result.feedPosts} RSS items, ${result.pinnedProjects ?? "fallback"} pinned projects).`,
   );
 }
