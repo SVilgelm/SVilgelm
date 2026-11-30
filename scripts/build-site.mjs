@@ -246,6 +246,9 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     '        <div class="articles-list">',
     ...items,
     "        </div>",
+    '        <footer class="articles-footer">',
+    `          <a href="${escapeHtml(discussionsUrl)}" class="articles-all-link">View all articles on GitHub Discussions &rarr;</a>`,
+    "        </footer>",
   ].join("\n");
 }
 
