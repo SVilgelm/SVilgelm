@@ -1,6 +1,9 @@
 # Sergey Vilgelm
 
 Principal Software Engineer
+[Website](https://vilgelm.com)
+[Blog](https://github.com/SVilgelm/SVilgelm/discussions/categories/blog)
+[RSS](https://vilgelm.com/feed.xml)
 [CV](https://vilgelm.com/SergeyVilgelmCV.pdf)
 [GPG](https://keys.openpgp.org/search?q=sergey%40vilgelm.com "C08A28D0D765525FE8B681B408D0E2FF778887E6")
 [AGE](https://raw.githubusercontent.com/SVilgelm/SVilgelm/main/age.txt "age1qgspdffxrl7ncy3fqvd7w4uhpzfcka2l3stfh0j7ywnqawz9g5cqgzfdxt")
