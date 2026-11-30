@@ -3,6 +3,8 @@
     "prettier": "3.7.4"
   },
   "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "test": "node --test scripts/*.test.mjs",
     "fmt": "prettier --write ."
   }
 }
