@@ -235,7 +235,7 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     }
 
     lines.push(
-      `            <a href="${url}" class="article-read-more">Read article on GitHub Discussions &rarr;</a>`,
+      `            <a href="${url}" class="article-read-more">Read full article &rarr;</a>`,
       "          </article>",
     );
 
@@ -246,6 +246,9 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     '        <div class="articles-list">',
     ...items,
     "        </div>",
+    '        <footer class="articles-footer">',
+    `          <a href="${escapeHtml(discussionsUrl)}" class="articles-all-link">All Articles</a>`,
+    "        </footer>",
   ].join("\n");
 }
 
@@ -407,7 +410,7 @@ export async function buildSite({
     }
   }
 
-  const discussionsUrl = `https://github.com/${config.owner}/${config.repo}/discussions/categories/${config.categorySlug}`;
+  const discussionsUrl = `https://github.com/${config.owner}/${config.repo}/discussions?discussions_q=is%3Aopen+sort%3Adate_created`;
   const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
   const renderedBlog = renderArticlesHtml(latestPosts, { discussionsUrl });
   const builtIndexHtml = injectBlogSection(indexHtml, renderedBlog);
