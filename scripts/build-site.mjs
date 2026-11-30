@@ -296,10 +296,6 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     ...items,
     "        </div>",
     '        <footer class="articles-footer">',
-    '          <a href="/feed.xml" class="articles-rss-link">',
-    '            <svg class="icon" aria-hidden="true"><use href="#icon-rss"></use></svg>',
-    "            RSS",
-    "          </a>",
     `          <a href="${escapeHtml(discussionsUrl)}" class="articles-all-link">All Articles</a>`,
     "        </footer>",
   ].join("\n");

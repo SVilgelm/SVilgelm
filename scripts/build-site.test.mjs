@@ -64,7 +64,7 @@ test("estimateReadingTimeMinutes estimates minutes from text or HTML", () => {
   );
 });
 
-test("renderArticlesHtml renders reading time, comments, labels, and RSS footer", () => {
+test("renderArticlesHtml renders reading time, comments, labels, and footer", () => {
   const html = renderArticlesHtml(
     [
       {
@@ -87,8 +87,8 @@ test("renderArticlesHtml renders reading time, comments, labels, and RSS footer"
   assert.match(html, /2 comments/);
   assert.match(html, /<li class="article-tag">Rust<\/li>/);
   assert.match(html, /<li class="article-tag">CLI &amp; &lt;Tools&gt;<\/li>/);
-  assert.match(html, /href="\/feed\.xml" class="articles-rss-link"/);
   assert.match(html, />All Articles<\/a>/);
+  assert.doesNotMatch(html, /articles-rss-link/);
 });
 
 test("renderArticlesHtml renders fallback when there are no posts", () => {
