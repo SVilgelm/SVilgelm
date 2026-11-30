@@ -3,7 +3,7 @@
 Principal Software Engineer
 [CV](https://vilgelm.com/SergeyVilgelmCV.pdf)
 [GPG](https://keys.openpgp.org/search?q=sergey%40vilgelm.com "C08A28D0D765525FE8B681B408D0E2FF778887E6")
-[AGE](https://raw.githubusercontent.com/SVilgelm/SVilgelm/main/age.txt "age1lt4xe6szytnwnhqv7q8khesrcuvp2kkm2xkhy59950h4w0z3guhspa3anc")
+[AGE](https://raw.githubusercontent.com/SVilgelm/SVilgelm/main/age.txt "age1qgspdffxrl7ncy3fqvd7w4uhpzfcka2l3stfh0j7ywnqawz9g5cqgzfdxt")
 [iMessage](https://raw.githubusercontent.com/SVilgelm/SVilgelm/main/iMessage.txt "APKTIDeUin1kFI4jijIM8_V_kwoj9hEu2ssghDMiiy4FRfMDJIPQ")
 
 ## Top Skills
@@ -13,7 +13,7 @@ Principal Software Engineer
 - Python
 - Kubernetes, Docker, Open Policy Agent (OPA), Flyte
 - PostgreSQL, MongoDB, Scylla
-- Rest API, GraphQL, GRPC, Connect
+- REST API, GraphQL, gRPC, Connect
 
 ## Contacts
 
