@@ -200,7 +200,7 @@ export function formatDisplayDate(isoDate) {
 export function renderArticlesHtml(posts, { discussionsUrl }) {
   if (!posts.length) {
     return [
-      '        <p class="text-body-secondary py-4 mb-0">',
+      '        <p class="articles-empty">',
       "          No articles published yet. Check back soon or visit",
       `          <a href="${escapeHtml(discussionsUrl)}">GitHub Discussions</a>.`,
       "        </p>",
@@ -218,19 +218,19 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
 
     if (displayDate) {
       lines.push(
-        `            <time datetime="${isoDate}" class="article-meta d-block mb-2">${displayDate}</time>`,
+        `            <time datetime="${isoDate}" class="article-meta">${displayDate}</time>`,
       );
     }
 
     lines.push(
-      '            <h2 class="article-title mb-3">',
+      '            <h2 class="article-title">',
       `              <a href="${url}">${title}</a>`,
       "            </h2>",
     );
 
     if (excerptHtml) {
       lines.push(
-        `            <p class="article-excerpt mb-3">${excerptHtml}</p>`,
+        `            <p class="article-excerpt">${excerptHtml}</p>`,
       );
     }
 

@@ -130,6 +130,7 @@ test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies
     assert.equal(fs.existsSync(path.join(tmpOut, "assets", "favicon.ico")), true);
     assert.equal(fs.existsSync(path.join(tmpOut, "package.json")), false);
     assert.equal(fs.existsSync(path.join(tmpOut, "scripts")), false);
+    assert.doesNotMatch(builtIndex, /cdn\.jsdelivr\.net|fonts\.googleapis\.com/);
   } finally {
     fs.rmSync(tmpOut, { recursive: true, force: true });
   }
