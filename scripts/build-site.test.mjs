@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   buildSite,
+  estimateReadingTimeMinutes,
   extractFirstParagraph,
   formatDisplayDate,
   generateRssFeed,
@@ -48,6 +49,46 @@ test("extractFirstParagraph falls back to bodyText when no <p> exists", () => {
 test("formatDisplayDate formats ISO date in UTC", () => {
   assert.equal(formatDisplayDate("2026-11-29T19:00:00Z"), "Nov 29, 2026");
   assert.equal(formatDisplayDate("invalid"), "");
+});
+
+test("estimateReadingTimeMinutes estimates minutes from text or HTML", () => {
+  assert.equal(estimateReadingTimeMinutes("", ""), null);
+  assert.equal(estimateReadingTimeMinutes("Short post."), 1);
+  assert.equal(
+    estimateReadingTimeMinutes(Array.from({ length: 620 }, () => "word").join(" ")),
+    3,
+  );
+  assert.equal(
+    estimateReadingTimeMinutes("", "<p>Fallback from <strong>HTML</strong>.</p>"),
+    1,
+  );
+});
+
+test("renderArticlesHtml renders reading time, comments, labels, and RSS footer", () => {
+  const html = renderArticlesHtml(
+    [
+      {
+        title: "Rust Post",
+        url: "https://github.com/SVilgelm/SVilgelm/discussions/15",
+        createdAt: "2026-11-30T07:00:21Z",
+        bodyHTML: "<p>First paragraph.</p>",
+        bodyText: Array.from({ length: 400 }, () => "rust").join(" "),
+        labels: { nodes: [{ name: "Rust" }, { name: "CLI & <Tools>" }] },
+        comments: { totalCount: 2 },
+      },
+    ],
+    {
+      discussionsUrl:
+        "https://github.com/SVilgelm/SVilgelm/discussions?discussions_q=is%3Aopen+sort%3Adate_created",
+    },
+  );
+  assert.match(html, /Nov 30, 2026/);
+  assert.match(html, /2 min read/);
+  assert.match(html, /2 comments/);
+  assert.match(html, /<li class="article-tag">Rust<\/li>/);
+  assert.match(html, /<li class="article-tag">CLI &amp; &lt;Tools&gt;<\/li>/);
+  assert.match(html, /href="\/feed\.xml" class="articles-rss-link"/);
+  assert.match(html, />All Articles<\/a>/);
 });
 
 test("renderArticlesHtml renders fallback when there are no posts", () => {

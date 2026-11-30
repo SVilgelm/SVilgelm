@@ -9,6 +9,10 @@ on:
       - created
       - edited
       - deleted
+      - closed
+      - reopened
+      - labeled
+      - unlabeled
       - category_changed
       - transferred
   workflow_dispatch:

@@ -52,6 +52,7 @@ const DISCUSSIONS_QUERY = `
       discussions(
         first: $first
         categoryId: $categoryId
+        states: [OPEN]
         orderBy: { field: CREATED_AT, direction: DESC }
       ) {
         nodes {
@@ -63,6 +64,14 @@ const DISCUSSIONS_QUERY = `
           updatedAt
           bodyHTML
           bodyText
+          labels(first: 5) {
+            nodes {
+              name
+            }
+          }
+          comments {
+            totalCount
+          }
         }
       }
     }
@@ -186,6 +195,14 @@ export function extractFirstParagraph(bodyHTML, bodyText = "") {
   return escapeHtml(truncated);
 }
 
+export function estimateReadingTimeMinutes(bodyText = "", bodyHTML = "") {
+  const source = String(bodyText ?? "").trim() || stripTags(bodyHTML);
+  if (!source) return null;
+  const words = source.split(/\s+/).filter(Boolean).length;
+  if (words === 0) return null;
+  return Math.max(1, Math.round(words / 200));
+}
+
 export function formatDisplayDate(isoDate) {
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return "";
@@ -212,14 +229,46 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     const url = escapeHtml(post.url);
     const isoDate = escapeHtml(post.createdAt);
     const displayDate = escapeHtml(formatDisplayDate(post.createdAt));
+    const readingMinutes = estimateReadingTimeMinutes(
+      post.bodyText,
+      post.bodyHTML,
+    );
+    const commentCount = Number(post.comments?.totalCount ?? 0);
+    const labels = (post.labels?.nodes ?? [])
+      .map((label) => String(label?.name ?? "").trim())
+      .filter(Boolean);
     const excerptHtml = extractFirstParagraph(post.bodyHTML, post.bodyText);
 
     const lines = ['          <article class="article-card">'];
 
+    const metaParts = [];
     if (displayDate) {
-      lines.push(
-        `            <time datetime="${isoDate}" class="article-meta">${displayDate}</time>`,
-      );
+      metaParts.push(`<time datetime="${isoDate}">${displayDate}</time>`);
+    }
+    if (readingMinutes) {
+      metaParts.push(`<span>${readingMinutes} min read</span>`);
+    }
+    if (commentCount > 0) {
+      const commentWord = commentCount === 1 ? "comment" : "comments";
+      metaParts.push(`<span>${commentCount} ${commentWord}</span>`);
+    }
+
+    if (metaParts.length > 0 || labels.length > 0) {
+      lines.push('            <div class="article-meta">');
+      if (metaParts.length > 0) {
+        lines.push(
+          `              <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}</div>`,
+        );
+      }
+      if (labels.length > 0) {
+        const tagItems = labels
+          .map((name) => `<li class="article-tag">${escapeHtml(name)}</li>`)
+          .join("");
+        lines.push(
+          `              <ul class="article-tags" aria-label="Topics">${tagItems}</ul>`,
+        );
+      }
+      lines.push("            </div>");
     }
 
     lines.push(
@@ -247,6 +296,10 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     ...items,
     "        </div>",
     '        <footer class="articles-footer">',
+    '          <a href="/feed.xml" class="articles-rss-link">',
+    '            <svg class="icon" aria-hidden="true"><use href="#icon-rss"></use></svg>',
+    "            RSS",
+    "          </a>",
     `          <a href="${escapeHtml(discussionsUrl)}" class="articles-all-link">All Articles</a>`,
     "        </footer>",
   ].join("\n");
