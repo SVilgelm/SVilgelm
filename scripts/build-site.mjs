@@ -407,7 +407,7 @@ export async function buildSite({
     }
   }
 
-  const discussionsUrl = `https://github.com/${config.owner}/${config.repo}/discussions/categories/${config.categorySlug}`;
+  const discussionsUrl = `https://github.com/${config.owner}/${config.repo}/discussions?discussions_q=is%3Aopen+sort%3Adate_created`;
   const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
   const renderedBlog = renderArticlesHtml(latestPosts, { discussionsUrl });
   const builtIndexHtml = injectBlogSection(indexHtml, renderedBlog);

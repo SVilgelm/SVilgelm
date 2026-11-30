@@ -53,12 +53,12 @@ test("formatDisplayDate formats ISO date in UTC", () => {
 test("renderArticlesHtml renders fallback when there are no posts", () => {
   const html = renderArticlesHtml([], {
     discussionsUrl:
-      "https://github.com/SVilgelm/SVilgelm/discussions/categories/blog",
+      "https://github.com/SVilgelm/SVilgelm/discussions?discussions_q=is%3Aopen+sort%3Adate_created",
   });
   assert.match(html, /GitHub Discussions/);
   assert.match(
     html,
-    /https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\/categories\/blog/,
+    /https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\?discussions_q=is%3Aopen\+sort%3Adate_created/,
   );
 });
 
@@ -131,6 +131,20 @@ test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies
     assert.equal(fs.existsSync(path.join(tmpOut, "package.json")), false);
     assert.equal(fs.existsSync(path.join(tmpOut, "scripts")), false);
     assert.doesNotMatch(builtIndex, /cdn\.jsdelivr\.net|fonts\.googleapis\.com/);
+  } finally {
+    fs.rmSync(tmpOut, { recursive: true, force: true });
+  }
+});
+
+test("buildSite links empty blog fallback to discussions sorted by date_created", async () => {
+  const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), "svilgelm-site-empty-"));
+  try {
+    await buildSite({ outDir: tmpOut, posts: [] });
+    const builtIndex = fs.readFileSync(path.join(tmpOut, "index.html"), "utf8");
+    assert.match(
+      builtIndex,
+      /href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\?discussions_q=is%3Aopen\+sort%3Adate_created"/,
+    );
   } finally {
     fs.rmSync(tmpOut, { recursive: true, force: true });
   }

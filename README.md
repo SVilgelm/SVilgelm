@@ -2,7 +2,7 @@
 
 Principal Software Engineer
 [Website](https://vilgelm.com)
-[Blog](https://github.com/SVilgelm/SVilgelm/discussions/categories/blog)
+[Blog](https://github.com/SVilgelm/SVilgelm/discussions?discussions_q=is%3Aopen+sort%3Adate_created)
 [RSS](https://vilgelm.com/feed.xml)
 [CV](https://vilgelm.com/SergeyVilgelmCV.pdf)
 [GPG](https://keys.openpgp.org/search?q=sergey%40vilgelm.com "C08A28D0D765525FE8B681B408D0E2FF778887E6")
