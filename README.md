@@ -23,6 +23,8 @@ Principal Software Engineer
 Any questions? Please feel free to contact me:
 
 - LinkedIn: https://www.linkedin.com/in/svilgelm
+- X: https://x.com/svilgelm
+- Mastodon: https://mastodon.social/@sergey_vilgelm
 - Email: sergey@vilgelm.com
 - Open Source Projects: https://github.com/sv-tools
 - Garmin Apps: https://github.com/sv-garmin

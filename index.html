@@ -58,7 +58,9 @@
           "https://github.com/SVilgelm",
           "https://github.com/sv-tools",
           "https://github.com/sv-garmin",
-          "https://www.linkedin.com/in/svilgelm"
+          "https://www.linkedin.com/in/svilgelm",
+          "https://x.com/svilgelm",
+          "https://mastodon.social/@sergey_vilgelm"
         ]
       }
     </script>
@@ -619,6 +621,39 @@
         margin-bottom: 0.35rem;
       }
 
+      .contact-groups {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .contact-group {
+        display: grid;
+        grid-template-columns: 3.5rem 1fr;
+        align-items: baseline;
+        gap: 0.5rem;
+      }
+
+      .contact-group dt {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .contact-group dd {
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.2rem 0.45rem;
+      }
+
+      .contact-sep {
+        color: var(--text-muted);
+        user-select: none;
+      }
+
       /* Featured Projects */
       .projects-block {
         margin-bottom: 1.75rem;
@@ -1033,21 +1068,38 @@
             <p class="muted-note">
               Any questions? Please feel free to contact me:
             </p>
-            <ul class="about-list">
-              <li><a href="https://github.com/svilgelm">GitHub</a></li>
-              <li>
-                <a href="https://github.com/sv-tools">Open Source Projects</a>
-              </li>
-              <li>
-                <a href="https://github.com/sv-garmin">Garmin Apps</a>
-              </li>
-              <li>
-                <a href="https://www.linkedin.com/in/svilgelm?locale=en_US"
-                  >LinkedIn</a
-                >
-              </li>
-              <li><a href="mailto:sergey@vilgelm.com">Email</a></li>
-            </ul>
+            <dl class="contact-groups">
+              <div class="contact-group">
+                <dt>Code</dt>
+                <dd>
+                  <a href="https://github.com/svilgelm">GitHub</a>
+                  <span class="contact-sep" aria-hidden="true">&middot;</span>
+                  <a href="https://github.com/sv-tools">Open Source</a>
+                  <span class="contact-sep" aria-hidden="true">&middot;</span>
+                  <a href="https://github.com/sv-garmin">Garmin Apps</a>
+                </dd>
+              </div>
+              <div class="contact-group">
+                <dt>Social</dt>
+                <dd>
+                  <a href="https://www.linkedin.com/in/svilgelm?locale=en_US"
+                    >LinkedIn</a
+                  >
+                  <span class="contact-sep" aria-hidden="true">&middot;</span>
+                  <a href="https://x.com/svilgelm">X</a>
+                  <span class="contact-sep" aria-hidden="true">&middot;</span>
+                  <a rel="me" href="https://mastodon.social/@sergey_vilgelm"
+                    >Mastodon</a
+                  >
+                </dd>
+              </div>
+              <div class="contact-group">
+                <dt>Direct</dt>
+                <dd>
+                  <a href="mailto:sergey@vilgelm.com">Email</a>
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
 
