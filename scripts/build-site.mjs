@@ -14,6 +14,7 @@ export const DEFAULT_CONFIG = {
   siteDescription: "Latest articles by Sergey Vilgelm",
   homepagePostLimit: 3,
   feedPostLimit: 20,
+  maxFetchPosts: 100,
   outDir: "_site",
 };
 
@@ -24,7 +25,6 @@ const STATIC_ENTRIES = [
   "age.txt",
   "iMessage.txt",
   "robots.txt",
-  "sitemap.xml",
   "assets",
   "certificates",
 ];
@@ -113,6 +113,42 @@ export function escapeXml(text) {
   return escapeHtml(text);
 }
 
+export function slugifyTitle(title, maxLength = 64) {
+  const normalized = String(title ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  if (normalized.length <= maxLength) {
+    return normalized;
+  }
+
+  const sliced = normalized.slice(0, maxLength);
+  const lastDash = sliced.lastIndexOf("-");
+  const trimmed = lastDash > Math.floor(maxLength / 2) ? sliced.slice(0, lastDash) : sliced;
+  return trimmed.replace(/-+$/g, "");
+}
+
+export function getPostPath(post) {
+  if (post?.number == null) {
+    return String(post?.url ?? "/blog/");
+  }
+  const slug = slugifyTitle(post.title);
+  return slug ? `/blog/${post.number}-${slug}/` : `/blog/${post.number}/`;
+}
+
+export function getPostUrl(post, config = DEFAULT_CONFIG) {
+  const postPath = getPostPath(post);
+  if (/^https?:\/\//i.test(postPath)) {
+    return postPath;
+  }
+  const siteUrl = (config.siteUrl ?? DEFAULT_CONFIG.siteUrl).replace(/\/+$/, "");
+  return `${siteUrl}${postPath}`;
+}
+
 const ALLOWED_INLINE_TAGS = new Set([
   "a",
   "b",
@@ -127,14 +163,96 @@ const ALLOWED_INLINE_TAGS = new Set([
   "sup",
 ]);
 
-function extractSafeHref(attrString) {
-  const match = attrString.match(
-    /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i,
+const ALLOWED_ARTICLE_TAGS = new Set([
+  "a",
+  "abbr",
+  "b",
+  "blockquote",
+  "br",
+  "code",
+  "dd",
+  "del",
+  "details",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "figcaption",
+  "figure",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "hr",
+  "i",
+  "img",
+  "ins",
+  "kbd",
+  "li",
+  "mark",
+  "ol",
+  "p",
+  "picture",
+  "pre",
+  "s",
+  "samp",
+  "small",
+  "span",
+  "strong",
+  "sub",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "tfoot",
+  "th",
+  "thead",
+  "tr",
+  "ul",
+]);
+
+const VOID_TAGS = new Set(["br", "hr", "img"]);
+
+function extractAttr(attrString, attrName) {
+  const regex = new RegExp(
+    `\\b${attrName}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\`]+))`,
+    "i",
   );
+  const match = attrString.match(regex);
   if (!match) return null;
-  const rawHref = (match[1] ?? match[2] ?? match[3] ?? "").trim();
-  if (/^https?:\/\//i.test(rawHref) || /^mailto:/i.test(rawHref)) {
+  return (match[1] ?? match[2] ?? match[3] ?? "").trim();
+}
+
+function extractSafeHref(attrString, { allowHash = false } = {}) {
+  const rawHref = extractAttr(attrString, "href");
+  if (!rawHref) return null;
+  if (
+    /^https?:\/\//i.test(rawHref) ||
+    /^mailto:/i.test(rawHref) ||
+    (allowHash && rawHref.startsWith("#"))
+  ) {
     return rawHref;
+  }
+  return null;
+}
+
+const PRIVATE_GH_IMAGE_RE =
+  /^https:\/\/private-user-images\.githubusercontent\.com\/\d+\/\d+-([0-9a-f-]{36})\.([a-z0-9]+)(?:\?.*)?$/i;
+
+export function normalizeGithubImageUrl(url) {
+  const match = String(url ?? "").match(PRIVATE_GH_IMAGE_RE);
+  if (!match) return url;
+  return `https://github.com/user-attachments/assets/${match[1]}`;
+}
+
+function extractSafeSrc(attrString) {
+  const rawSrc = extractAttr(attrString, "src");
+  if (!rawSrc) return null;
+  if (/^https?:\/\//i.test(rawSrc) || rawSrc.startsWith("/")) {
+    return normalizeGithubImageUrl(rawSrc);
   }
   return null;
 }
@@ -181,12 +299,143 @@ export function sanitizeInlineHtml(html) {
   return cleaned.replace(/\s+/g, " ").trim();
 }
 
+export function sanitizeArticleHtml(html) {
+  let cleaned = String(html ?? "")
+    // Strip dangerous/non-content elements completely including their contents.
+    .replace(
+      /<(script|style|iframe|object|embed|form|button|svg|clipboard-copy)\b[^>]*>[\s\S]*?<\/\1>/gi,
+      "",
+    )
+    // Strip GitHub's heading anchor links (<a class="anchor" ...>...</a>).
+    .replace(/<a\b[^>]*\bclass\s*=\s*["'][^"']*\banchor\b[^"']*["'][^>]*>[\s\S]*?<\/a>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+
+  cleaned = cleaned.replace(
+    /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)\b([^>]*)>/g,
+    (_full, closingSlash, rawTag, attrs) => {
+      const tag = rawTag.toLowerCase();
+      if (!ALLOWED_ARTICLE_TAGS.has(tag)) {
+        return "";
+      }
+      if (closingSlash) {
+        return VOID_TAGS.has(tag) ? "" : `</${tag}>`;
+      }
+      if (tag === "br" || tag === "hr") {
+        return `<${tag} />`;
+      }
+      if (tag === "a") {
+        const href = extractSafeHref(attrs, { allowHash: true });
+        if (!href) return "";
+        const title = extractAttr(attrs, "title");
+        const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
+        return `<a href="${escapeHtml(href)}"${titleAttr}>`;
+      }
+      if (tag === "img") {
+        const src = extractSafeSrc(attrs);
+        if (!src) return "";
+        const alt = extractAttr(attrs, "alt") ?? "";
+        const width = extractAttr(attrs, "width");
+        const height = extractAttr(attrs, "height");
+        const parts = [
+          `src="${escapeHtml(src)}"`,
+          `alt="${escapeHtml(alt)}"`,
+          'loading="lazy"',
+        ];
+        if (width && /^\d+$/.test(width)) parts.push(`width="${width}"`);
+        if (height && /^\d+$/.test(height)) parts.push(`height="${height}"`);
+        return `<img ${parts.join(" ")} />`;
+      }
+
+      const keptAttrs = [];
+      const id = extractAttr(attrs, "id");
+      if (id && /^[a-zA-Z0-9_-]+$/.test(id)) {
+        keptAttrs.push(`id="${escapeHtml(id)}"`);
+      }
+
+      const rawClass = extractAttr(attrs, "class");
+      if (rawClass) {
+        const safeClasses = rawClass
+          .split(/\s+/)
+          .filter((cls) => /^(pl-[a-z0-9-]+|highlight|highlight-source-[a-z0-9-]+|markdown-alert(?:-[a-z]+)?|markdown-alert-title)$/.test(cls));
+        if (safeClasses.length > 0) {
+          keptAttrs.push(`class="${escapeHtml(safeClasses.join(" "))}"`);
+        }
+      }
+
+      if (tag === "td" || tag === "th") {
+        const align = extractAttr(attrs, "align");
+        if (align && /^(left|center|right)$/i.test(align)) {
+          keptAttrs.push(`align="${align.toLowerCase()}"`);
+        }
+        const colspan = extractAttr(attrs, "colspan");
+        if (colspan && /^\d+$/.test(colspan)) {
+          keptAttrs.push(`colspan="${colspan}"`);
+        }
+        const rowspan = extractAttr(attrs, "rowspan");
+        if (rowspan && /^\d+$/.test(rowspan)) {
+          keptAttrs.push(`rowspan="${rowspan}"`);
+        }
+      }
+
+      if (tag === "details") {
+        if (/\bopen\b/i.test(attrs)) {
+          keptAttrs.push("open");
+        }
+      }
+
+      return keptAttrs.length > 0
+        ? `<${tag} ${keptAttrs.join(" ")}>`
+        : `<${tag}>`;
+    },
+  );
+
+  // Remove orphaned closing </a> tags if opening <a> had an unsafe href.
+  let openAnchors = 0;
+  cleaned = cleaned.replace(/<(\/?)a(\b[^>]*)?>/gi, (match, closing) => {
+    if (closing) {
+      if (openAnchors === 0) return "";
+      openAnchors -= 1;
+      return "</a>";
+    }
+    openAnchors += 1;
+    return match;
+  });
+
+  // Wrap tables so wide benchmark tables scroll cleanly on mobile.
+  cleaned = cleaned
+    .replace(/<table\b/gi, '<div class="table-wrap"><table')
+    .replace(/<\/table>/gi, "</table></div>");
+
+  return cleaned.trim();
+}
+
 function stripTags(html) {
   return String(html ?? "")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+export function extractFirstImageUrl(bodyHTML, config = DEFAULT_CONFIG) {
+  const html = String(bodyHTML ?? "");
+  const imgRegex = /<img\b([^>]*)>/gi;
+  let match;
+  while ((match = imgRegex.exec(html)) !== null) {
+    const src = extractSafeSrc(match[1]);
+    if (!src) continue;
+    if (/^https?:\/\//i.test(src)) {
+      return src;
+    }
+    if (src.startsWith("/")) {
+      const siteUrl = (config.siteUrl ?? DEFAULT_CONFIG.siteUrl).replace(
+        /\/+$/,
+        "",
+      );
+      return `${siteUrl}${src}`;
+    }
+  }
+  return null;
 }
 
 export function extractFirstParagraph(bodyHTML, bodyText = "") {
@@ -217,6 +466,20 @@ export function extractFirstParagraph(bodyHTML, bodyText = "") {
   return escapeHtml(truncated);
 }
 
+export function extractPlainDescription(post, maxLength = 200) {
+  const firstPara = extractFirstParagraph(post?.bodyHTML, post?.bodyText);
+  const plain = stripTags(firstPara)
+    .replaceAll("&amp;", "&")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .trim();
+  if (!plain) return "";
+  if (plain.length <= maxLength) return plain;
+  return `${plain.slice(0, maxLength - 1).trimEnd()}…`;
+}
+
 export function estimateReadingTimeMinutes(bodyText = "", bodyHTML = "") {
   const source = String(bodyText ?? "").trim() || stripTags(bodyHTML);
   if (!source) return null;
@@ -236,7 +499,75 @@ export function formatDisplayDate(isoDate) {
   }).format(date);
 }
 
-export function renderArticlesHtml(posts, { discussionsUrl }) {
+function renderArticleCardHtml(post, { indent = "          " } = {}) {
+  const title = escapeHtml(post.title);
+  const href = escapeHtml(getPostPath(post));
+  const isoDate = escapeHtml(post.createdAt);
+  const displayDate = escapeHtml(formatDisplayDate(post.createdAt));
+  const readingMinutes = estimateReadingTimeMinutes(
+    post.bodyText,
+    post.bodyHTML,
+  );
+  const commentCount = Number(post.comments?.totalCount ?? 0);
+  const labels = (post.labels?.nodes ?? [])
+    .map((label) => String(label?.name ?? "").trim())
+    .filter(Boolean);
+  const excerptHtml = extractFirstParagraph(post.bodyHTML, post.bodyText);
+
+  const lines = [`${indent}<article class="article-card">`];
+
+  const metaParts = [];
+  if (displayDate) {
+    metaParts.push(`<time datetime="${isoDate}">${displayDate}</time>`);
+  }
+  if (readingMinutes) {
+    metaParts.push(`<span>${readingMinutes} min read</span>`);
+  }
+  if (commentCount > 0) {
+    const commentWord = commentCount === 1 ? "comment" : "comments";
+    metaParts.push(`<span>${commentCount} ${commentWord}</span>`);
+  }
+
+  if (metaParts.length > 0 || labels.length > 0) {
+    lines.push(`${indent}  <div class="article-meta">`);
+    if (metaParts.length > 0) {
+      lines.push(
+        `${indent}    <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}</div>`,
+      );
+    }
+    if (labels.length > 0) {
+      const tagItems = labels
+        .map((name) => `<li class="article-tag">${escapeHtml(name)}</li>`)
+        .join("");
+      lines.push(
+        `${indent}    <ul class="article-tags" aria-label="Topics">${tagItems}</ul>`,
+      );
+    }
+    lines.push(`${indent}  </div>`);
+  }
+
+  lines.push(
+    `${indent}  <h2 class="article-title">`,
+    `${indent}    <a href="${href}">${title}</a>`,
+    `${indent}  </h2>`,
+  );
+
+  if (excerptHtml) {
+    lines.push(`${indent}  <p class="article-excerpt">${excerptHtml}</p>`);
+  }
+
+  lines.push(
+    `${indent}  <a href="${href}" class="article-read-more">Read full article &rarr;</a>`,
+    `${indent}</article>`,
+  );
+
+  return lines.join("\n");
+}
+
+export function renderArticlesHtml(
+  posts,
+  { discussionsUrl, allArticlesUrl = "/blog/" },
+) {
   if (!posts.length) {
     return [
       '        <p class="articles-empty">',
@@ -246,80 +577,887 @@ export function renderArticlesHtml(posts, { discussionsUrl }) {
     ].join("\n");
   }
 
-  const items = posts.map((post) => {
-    const title = escapeHtml(post.title);
-    const url = escapeHtml(post.url);
-    const isoDate = escapeHtml(post.createdAt);
-    const displayDate = escapeHtml(formatDisplayDate(post.createdAt));
-    const readingMinutes = estimateReadingTimeMinutes(
-      post.bodyText,
-      post.bodyHTML,
-    );
-    const commentCount = Number(post.comments?.totalCount ?? 0);
-    const labels = (post.labels?.nodes ?? [])
-      .map((label) => String(label?.name ?? "").trim())
-      .filter(Boolean);
-    const excerptHtml = extractFirstParagraph(post.bodyHTML, post.bodyText);
-
-    const lines = ['          <article class="article-card">'];
-
-    const metaParts = [];
-    if (displayDate) {
-      metaParts.push(`<time datetime="${isoDate}">${displayDate}</time>`);
-    }
-    if (readingMinutes) {
-      metaParts.push(`<span>${readingMinutes} min read</span>`);
-    }
-    if (commentCount > 0) {
-      const commentWord = commentCount === 1 ? "comment" : "comments";
-      metaParts.push(`<span>${commentCount} ${commentWord}</span>`);
-    }
-
-    if (metaParts.length > 0 || labels.length > 0) {
-      lines.push('            <div class="article-meta">');
-      if (metaParts.length > 0) {
-        lines.push(
-          `              <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}</div>`,
-        );
-      }
-      if (labels.length > 0) {
-        const tagItems = labels
-          .map((name) => `<li class="article-tag">${escapeHtml(name)}</li>`)
-          .join("");
-        lines.push(
-          `              <ul class="article-tags" aria-label="Topics">${tagItems}</ul>`,
-        );
-      }
-      lines.push("            </div>");
-    }
-
-    lines.push(
-      '            <h2 class="article-title">',
-      `              <a href="${url}">${title}</a>`,
-      "            </h2>",
-    );
-
-    if (excerptHtml) {
-      lines.push(
-        `            <p class="article-excerpt">${excerptHtml}</p>`,
-      );
-    }
-
-    lines.push(
-      `            <a href="${url}" class="article-read-more">Read full article &rarr;</a>`,
-      "          </article>",
-    );
-
-    return lines.join("\n");
-  });
+  const items = posts.map((post) => renderArticleCardHtml(post));
 
   return [
     '        <div class="articles-list">',
     ...items,
     "        </div>",
     '        <footer class="articles-footer">',
-    `          <a href="${escapeHtml(discussionsUrl)}" class="articles-all-link">All Articles</a>`,
+    `          <a href="${escapeHtml(allArticlesUrl)}" class="articles-all-link">All Articles</a>`,
     "        </footer>",
+  ].join("\n");
+}
+
+const SHARED_BLOG_CSS = `
+      :root {
+        --bg: #ffffff;
+        --bg-header: rgba(255, 255, 255, 0.94);
+        --bg-subtle: #f3f4f6;
+        --bg-code: #f6f8fa;
+        --text: #111827;
+        --text-muted: #525866;
+        --border: #e5e7eb;
+        --link: #0d6efd;
+        --link-hover: #0a58ca;
+        --header-height: 4rem;
+        --pl-c: #6e7781;
+        --pl-k: #cf222e;
+        --pl-s: #0a3069;
+        --pl-en: #8250df;
+        --pl-c1: #0550ae;
+        --pl-v: #953800;
+        --pl-ent: #116329;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0d1117;
+          --bg-header: rgba(13, 17, 23, 0.92);
+          --bg-subtle: #161b22;
+          --bg-code: #161b22;
+          --text: #e6edf3;
+          --text-muted: #8b949e;
+          --border: #30363d;
+          --link: #58a6ff;
+          --link-hover: #79c0ff;
+          --pl-c: #8b949e;
+          --pl-k: #ff7b72;
+          --pl-s: #a5d6ff;
+          --pl-en: #d2a8ff;
+          --pl-c1: #79c0ff;
+          --pl-v: #ffa657;
+          --pl-ent: #7ee787;
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0d1117;
+        --bg-header: rgba(13, 17, 23, 0.92);
+        --bg-subtle: #161b22;
+        --bg-code: #161b22;
+        --text: #e6edf3;
+        --text-muted: #8b949e;
+        --border: #30363d;
+        --link: #58a6ff;
+        --link-hover: #79c0ff;
+        --pl-c: #8b949e;
+        --pl-k: #ff7b72;
+        --pl-s: #a5d6ff;
+        --pl-en: #d2a8ff;
+        --pl-c1: #79c0ff;
+        --pl-v: #ffa657;
+        --pl-ent: #7ee787;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        padding-top: calc(var(--header-height) + 1.5rem);
+        padding-bottom: 4rem;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        font-size: 1rem;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--link);
+        text-decoration: underline;
+        text-underline-offset: 0.16em;
+      }
+
+      a:hover {
+        color: var(--link-hover);
+      }
+
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--link);
+        outline-offset: 2px;
+        border-radius: 0.25rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 820px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      .icon {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        fill: currentColor;
+        vertical-align: -0.125em;
+        flex-shrink: 0;
+      }
+
+      .site-header {
+        position: fixed;
+        top: 0;
+        inset-inline: 0;
+        z-index: 100;
+        background-color: var(--bg-header);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: var(--header-height);
+        gap: 1rem;
+      }
+
+      .navbar-brand {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .navbar-brand:hover {
+        color: var(--text);
+      }
+
+      .nav-list {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.4rem 0.65rem;
+        border-radius: 0.375rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .nav-link:hover,
+      .nav-link:focus-visible,
+      .nav-link[aria-current="page"] {
+        color: var(--text);
+        background-color: var(--bg-subtle);
+      }
+
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 0.55rem;
+        background: transparent;
+        border: 0;
+        border-radius: 0.375rem;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+
+      .theme-toggle:hover,
+      .theme-toggle:focus-visible {
+        color: var(--text);
+        background-color: var(--bg-subtle);
+      }
+
+      .theme-toggle .icon-sun {
+        display: none;
+      }
+
+      :root[data-theme="dark"] .theme-toggle .icon-sun {
+        display: inline-block;
+      }
+
+      :root[data-theme="dark"] .theme-toggle .icon-moon {
+        display: none;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .theme-toggle .icon-sun {
+          display: inline-block;
+        }
+
+        :root:not([data-theme="light"]) .theme-toggle .icon-moon {
+          display: none;
+        }
+      }
+
+      .breadcrumb {
+        margin-bottom: 1.25rem;
+        font-size: 0.9rem;
+      }
+
+      .breadcrumb a {
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+
+      .breadcrumb a:hover {
+        color: var(--link);
+        text-decoration: underline;
+      }
+
+      .article-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        margin-bottom: 0.75rem;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      .article-meta-info {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .article-tags {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .article-tag {
+        padding: 0.12rem 0.55rem;
+        border-radius: 999px;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.4;
+      }
+
+      .post-title,
+      .page-title {
+        margin: 0 0 1.25rem;
+        font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+        font-weight: 750;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+
+      .page-subtitle {
+        margin: -0.5rem 0 2rem;
+        color: var(--text-muted);
+        font-size: 1.05rem;
+      }
+
+      /* Archive cards */
+      .articles-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .article-card {
+        padding-block: 1.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .article-card:first-child {
+        padding-top: 0.5rem;
+      }
+
+      .article-title {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1.4rem, 2.5vw, 1.85rem);
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+
+      .article-title a {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .article-title a:hover {
+        color: var(--link-hover);
+        text-decoration: underline;
+      }
+
+      .article-excerpt {
+        margin: 0 0 0.9rem;
+        font-size: 1.025rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+      }
+
+      .article-read-more {
+        font-weight: 500;
+        text-decoration: none;
+      }
+
+      .article-read-more:hover {
+        text-decoration: underline;
+      }
+
+      /* Full article prose */
+      .article-body {
+        font-size: 1.05rem;
+        line-height: 1.75;
+      }
+
+      .article-body > :first-child {
+        margin-top: 0;
+      }
+
+      .article-body h1,
+      .article-body h2,
+      .article-body h3,
+      .article-body h4 {
+        margin: 2rem 0 0.75rem;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+      }
+
+      .article-body h2 {
+        font-size: 1.5rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .article-body h3 {
+        font-size: 1.25rem;
+      }
+
+      .article-body p {
+        margin: 0 0 1.15rem;
+      }
+
+      .article-body ul,
+      .article-body ol {
+        margin: 0 0 1.15rem;
+        padding-left: 1.5rem;
+      }
+
+      .article-body li {
+        margin-bottom: 0.4rem;
+      }
+
+      .article-body blockquote {
+        margin: 1.25rem 0;
+        padding: 0.5rem 1rem;
+        border-left: 3px solid var(--border);
+        color: var(--text-muted);
+        background-color: var(--bg-subtle);
+        border-radius: 0 0.375rem 0.375rem 0;
+      }
+
+      .article-body blockquote > :last-child {
+        margin-bottom: 0;
+      }
+
+      .article-body hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 2rem 0;
+      }
+
+      .article-body img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.25rem auto;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border);
+      }
+
+      .article-body code {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88em;
+        padding: 0.12em 0.35em;
+        border-radius: 0.25rem;
+        background-color: var(--bg-code);
+      }
+
+      .article-body pre {
+        margin: 1.25rem 0;
+        padding: 1rem 1.15rem;
+        overflow-x: auto;
+        border-radius: 0.5rem;
+        background-color: var(--bg-code);
+        border: 1px solid var(--border);
+        line-height: 1.5;
+      }
+
+      .article-body pre code {
+        padding: 0;
+        background: transparent;
+        font-size: 0.875rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        margin: 1.25rem 0;
+      }
+
+      .article-body table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.925rem;
+      }
+
+      .article-body th,
+      .article-body td {
+        padding: 0.55rem 0.75rem;
+        border: 1px solid var(--border);
+        text-align: left;
+      }
+
+      .article-body th {
+        background-color: var(--bg-subtle);
+        font-weight: 600;
+      }
+
+      /* GitHub syntax highlighting classes */
+      .pl-c { color: var(--pl-c); }
+      .pl-k { color: var(--pl-k); }
+      .pl-s, .pl-pds { color: var(--pl-s); }
+      .pl-en { color: var(--pl-en); }
+      .pl-c1 { color: var(--pl-c1); }
+      .pl-v, .pl-smi { color: var(--pl-v); }
+      .pl-ent { color: var(--pl-ent); }
+
+      .post-discuss {
+        margin-top: 2.5rem;
+        padding: 1.25rem 1.4rem;
+        border-radius: 0.6rem;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+      }
+
+      .post-discuss-text {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      .post-discuss-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.45rem 0.9rem;
+        border-radius: 0.4rem;
+        background-color: var(--link);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-decoration: none;
+      }
+
+      .post-discuss-link:hover {
+        background-color: var(--link-hover);
+        color: #ffffff;
+      }
+
+      .site-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      .site-footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .site-footer-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+
+      .site-footer-links a:hover {
+        color: var(--link);
+        text-decoration: underline;
+      }
+`;
+
+const THEME_INIT_SCRIPT = `
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch {
+          // Ignore storage access errors
+        }
+      })();
+    </script>`;
+
+const THEME_TOGGLE_SCRIPT = `
+    <script>
+      (() => {
+        const themeToggle = document.querySelector(".theme-toggle");
+        if (!themeToggle) return;
+        const mediaDark = window.matchMedia("(prefers-color-scheme: dark)");
+        const getEffectiveTheme = () =>
+          document.documentElement.dataset.theme ||
+          (mediaDark.matches ? "dark" : "light");
+        const sync = () => {
+          themeToggle.setAttribute("aria-pressed", String(getEffectiveTheme() === "dark"));
+        };
+        sync();
+        mediaDark.addEventListener("change", sync);
+        themeToggle.addEventListener("click", () => {
+          const next = getEffectiveTheme() === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem("theme", next);
+          } catch {
+            // Ignore storage access errors
+          }
+          sync();
+        });
+      })();
+    </script>`;
+
+function renderSharedChrome({ isBlogIndex = false } = {}) {
+  const header = `    <header class="site-header">
+      <nav class="navbar container" aria-label="Primary">
+        <a class="navbar-brand" href="/">Sergey Vilgelm</a>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="/blog/"${isBlogIndex ? ' aria-current="page"' : ""}>Blog</a></li>
+          <li><a class="nav-link" href="/#about">About</a></li>
+          <li><a class="nav-link" href="/SergeyVilgelmCV.pdf">CV</a></li>
+          <li>
+            <button class="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
+              <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12.3 4.9c.4-.2.6-.7.5-1.1s-.6-.8-1.1-.8c-4.9.1-8.7 4.1-8.7 9 0 5 4 9 9 9 3.8 0 7.1-2.4 8.4-5.9.2-.4 0-.9-.4-1.2-.4-.3-.9-.2-1.2.1-1 .9-2.3 1.4-3.7 1.4-3.1 0-5.7-2.5-5.7-5.7 0-1.9 1.1-3.8 2.9-4.8z" />
+              </svg>
+              <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42-1.42l1.41 1.42a1 1 0 1 1-1.41 1.41L4.22 5.64zm12.73 12.72a1 1 0 0 1 1.41-1.41l1.42 1.41a1 1 0 1 1-1.42 1.42l-1.41-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM5.64 19.78a1 1 0 0 1-1.42-1.42l1.42-1.41a1 1 0 1 1 1.41 1.41l-1.41 1.42zM18.36 7.05a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41z" />
+              </svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </header>`;
+
+  const footer = `    <footer class="site-footer container">
+      <span>&copy; Sergey Vilgelm</span>
+      <div class="site-footer-links">
+        <a href="/blog/">Blog</a>
+        <a href="/feed.xml">RSS</a>
+        <a href="https://github.com/SVilgelm">GitHub</a>
+        <a href="https://x.com/svilgelm">X</a>
+        <a rel="me" href="https://mastodon.social/@sergey_vilgelm">Mastodon</a>
+      </div>
+    </footer>`;
+
+  return { header, footer };
+}
+
+export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
+  const title = escapeHtml(post.title);
+  const postUrl = getPostUrl(post, config);
+  const discussionUrl = escapeHtml(post.url);
+  const description = escapeHtml(
+    extractPlainDescription(post) || config.siteDescription,
+  );
+  const ogImage = extractFirstImageUrl(post.bodyHTML, config);
+  const isoDate = escapeHtml(post.createdAt);
+  const updatedIso = escapeHtml(post.updatedAt || post.createdAt);
+  const displayDate = escapeHtml(formatDisplayDate(post.createdAt));
+  const readingMinutes = estimateReadingTimeMinutes(
+    post.bodyText,
+    post.bodyHTML,
+  );
+  const commentCount = Number(post.comments?.totalCount ?? 0);
+  const labels = (post.labels?.nodes ?? [])
+    .map((label) => String(label?.name ?? "").trim())
+    .filter(Boolean);
+  const articleBodyHtml = sanitizeArticleHtml(post.bodyHTML);
+
+  const metaParts = [];
+  if (displayDate) {
+    metaParts.push(`<time datetime="${isoDate}">${displayDate}</time>`);
+  }
+  if (readingMinutes) {
+    metaParts.push(`<span>${readingMinutes} min read</span>`);
+  }
+  if (commentCount > 0) {
+    const word = commentCount === 1 ? "comment" : "comments";
+    metaParts.push(`<span>${commentCount} ${word}</span>`);
+  }
+
+  const tagsHtml =
+    labels.length > 0
+      ? `<ul class="article-tags" aria-label="Topics">${labels
+          .map((name) => `<li class="article-tag">${escapeHtml(name)}</li>`)
+          .join("")}</ul>`
+      : "";
+
+  const ogImageMeta = ogImage
+    ? [
+        `    <meta property="og:image" content="${escapeHtml(ogImage)}" />`,
+        '    <meta name="twitter:card" content="summary_large_image" />',
+        `    <meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
+      ].join("\n")
+    : '    <meta name="twitter:card" content="summary" />';
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: extractPlainDescription(post) || config.siteDescription,
+    datePublished: post.createdAt,
+    dateModified: post.updatedAt || post.createdAt,
+    url: postUrl,
+    ...(ogImage ? { image: ogImage } : {}),
+    author: {
+      "@type": "Person",
+      name: "Sergey Vilgelm",
+      url: `${config.siteUrl.replace(/\/+$/, "")}/`,
+    },
+  }).replaceAll("<", "\\u003c");
+
+  const { header, footer } = renderSharedChrome();
+  const discussLabel =
+    commentCount > 0
+      ? `Join the discussion on GitHub (${commentCount})`
+      : "Discuss on GitHub";
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="${description}" />
+    <meta name="author" content="Sergey Vilgelm" />
+    <link rel="canonical" href="${escapeHtml(postUrl)}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Sergey Vilgelm" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:url" content="${escapeHtml(postUrl)}" />
+    <meta property="article:published_time" content="${isoDate}" />
+    <meta property="article:modified_time" content="${updatedIso}" />
+${ogImageMeta}
+    <meta name="twitter:title" content="${title}" />
+    <meta name="twitter:description" content="${description}" />
+    <link href="/assets/favicon.ico" rel="shortcut icon" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="${escapeHtml(config.siteTitle)}"
+      href="/feed.xml"
+    />
+    <title>${title} — Sergey Vilgelm</title>
+    <script type="application/ld+json">${jsonLd}</script>${THEME_INIT_SCRIPT}
+    <style>${SHARED_BLOG_CSS}
+    </style>
+  </head>
+  <body>
+${header}
+    <main class="container">
+      <div class="breadcrumb">
+        <a href="/blog/">&larr; All articles</a>
+      </div>
+      <article>
+        <header>
+          <div class="article-meta">
+            <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}</div>
+            ${tagsHtml}
+          </div>
+          <h1 class="post-title">${title}</h1>
+        </header>
+        <div class="article-body">
+${articleBodyHtml}
+        </div>
+        <aside class="post-discuss" aria-label="Comments">
+          <p class="post-discuss-text">Have feedback, benchmarks, or questions?</p>
+          <a class="post-discuss-link" href="${discussionUrl}">${discussLabel} &rarr;</a>
+        </aside>
+      </article>
+    </main>
+${footer}${THEME_TOGGLE_SCRIPT}
+  </body>
+</html>
+`;
+}
+
+export function renderBlogIndexPageHtml(
+  posts,
+  config = DEFAULT_CONFIG,
+  { discussionsUrl } = {},
+) {
+  const siteUrl = config.siteUrl.replace(/\/+$/, "");
+  const pageUrl = `${siteUrl}/blog/`;
+  const fallbackDiscussionsUrl =
+    discussionsUrl ??
+    `https://github.com/${config.owner}/${config.repo}/discussions?discussions_q=is%3Aopen+sort%3Adate_created`;
+
+  const bodyHtml = posts.length
+    ? [
+        '      <div class="articles-list">',
+        ...posts.map((post) => renderArticleCardHtml(post, { indent: "        " })),
+        "      </div>",
+      ].join("\n")
+    : `      <p>No articles published yet. Check <a href="${escapeHtml(fallbackDiscussionsUrl)}">GitHub Discussions</a>.</p>`;
+
+  const { header, footer } = renderSharedChrome({ isBlogIndex: true });
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="${escapeHtml(config.siteDescription)}" />
+    <meta name="author" content="Sergey Vilgelm" />
+    <link rel="canonical" href="${escapeHtml(pageUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sergey Vilgelm" />
+    <meta property="og:title" content="${escapeHtml(config.siteTitle)}" />
+    <meta property="og:description" content="${escapeHtml(config.siteDescription)}" />
+    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="${escapeHtml(config.siteTitle)}" />
+    <meta name="twitter:description" content="${escapeHtml(config.siteDescription)}" />
+    <link href="/assets/favicon.ico" rel="shortcut icon" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="${escapeHtml(config.siteTitle)}"
+      href="/feed.xml"
+    />
+    <title>${escapeHtml(config.siteTitle)}</title>${THEME_INIT_SCRIPT}
+    <style>${SHARED_BLOG_CSS}
+    </style>
+  </head>
+  <body>
+${header}
+    <main class="container">
+      <h1 class="page-title">Blog</h1>
+      <p class="page-subtitle">
+        Engineering notes on Rust, Go, distributed systems, and performance.
+        Also mirrored on <a href="${escapeHtml(fallbackDiscussionsUrl)}">GitHub Discussions</a> &middot; <a href="/feed.xml">RSS</a>.
+      </p>
+${bodyHtml}
+    </main>
+${footer}${THEME_TOGGLE_SCRIPT}
+  </body>
+</html>
+`;
+}
+
+export function renderRedirectHtml(targetPath) {
+  const escaped = escapeHtml(targetPath);
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content="0; url=${escaped}" />
+    <link rel="canonical" href="${escaped}" />
+    <title>Redirecting…</title>
+  </head>
+  <body>
+    <p>Redirecting to <a href="${escaped}">${escaped}</a>…</p>
+  </body>
+</html>
+`;
+}
+
+export function generateSitemapXml(posts, config = DEFAULT_CONFIG) {
+  const siteUrl = config.siteUrl.replace(/\/+$/, "");
+  const entries = [
+    { loc: `${siteUrl}/`, changefreq: "weekly", priority: "1.00" },
+    { loc: `${siteUrl}/blog/`, changefreq: "weekly", priority: "0.90" },
+    { loc: `${siteUrl}/feed.xml`, changefreq: "weekly", priority: "0.80" },
+    {
+      loc: `${siteUrl}/SergeyVilgelmCV.pdf`,
+      changefreq: "monthly",
+      priority: "0.80",
+    },
+  ];
+
+  for (const post of posts) {
+    if (post?.number == null) continue;
+    const url = getPostUrl(post, config);
+    const updated = new Date(post.updatedAt || post.createdAt);
+    const lastmod = Number.isNaN(updated.getTime())
+      ? null
+      : updated.toISOString().slice(0, 10);
+    entries.push({
+      loc: url,
+      lastmod,
+      changefreq: "monthly",
+      priority: "0.85",
+    });
+  }
+
+  const urlsXml = entries
+    .map((entry) => {
+      const lines = ["  <url>", `    <loc>${escapeXml(entry.loc)}</loc>`];
+      if (entry.lastmod) {
+        lines.push(`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`);
+      }
+      lines.push(
+        `    <changefreq>${escapeXml(entry.changefreq)}</changefreq>`,
+        `    <priority>${escapeXml(entry.priority)}</priority>`,
+        "  </url>",
+      );
+      return lines.join("\n");
+    })
+    .join("\n");
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    urlsXml,
+    "</urlset>",
+    "",
   ].join("\n");
 }
 
@@ -415,12 +1553,22 @@ export function generateRssFeed(posts, config = DEFAULT_CONFIG) {
   const itemsXml = posts
     .map((post) => {
       const title = escapeXml(post.title);
-      const link = escapeXml(post.url);
+      const link = escapeXml(getPostUrl(post, config));
       const pubDate = new Date(post.createdAt).toUTCString();
-      const excerptHtml = extractFirstParagraph(post.bodyHTML, post.bodyText);
-      const descriptionHtml = excerptHtml
-        ? `<p>${excerptHtml}</p><p><a href="${escapeHtml(post.url)}">Read on GitHub Discussions</a></p>`
-        : `<p><a href="${escapeHtml(post.url)}">Read on GitHub Discussions</a></p>`;
+      const articleHtml = sanitizeArticleHtml(post.bodyHTML).replaceAll(
+        'src="/',
+        `src="${escapeHtml(siteUrl)}/`,
+      );
+      const fallbackExcerpt = extractFirstParagraph(
+        post.bodyHTML,
+        post.bodyText,
+      );
+      const contentHtml =
+        articleHtml || (fallbackExcerpt ? `<p>${fallbackExcerpt}</p>` : "");
+      const discussLink = post.url
+        ? `<p><a href="${escapeHtml(post.url)}">Discuss on GitHub</a></p>`
+        : "";
+      const descriptionHtml = `${contentHtml}${discussLink}`;
 
       return [
         "    <item>",
@@ -486,7 +1634,7 @@ export async function fetchBlogPosts({
   owner = DEFAULT_CONFIG.owner,
   repo = DEFAULT_CONFIG.repo,
   categorySlug = DEFAULT_CONFIG.categorySlug,
-  limit = DEFAULT_CONFIG.feedPostLimit,
+  limit = DEFAULT_CONFIG.maxFetchPosts,
   token = process.env.GITHUB_TOKEN,
 } = {}) {
   if (!token) {
@@ -538,6 +1686,47 @@ export async function fetchPinnedProjects({
   return (data?.user?.pinnedItems?.nodes ?? []).filter((node) => node?.url);
 }
 
+async function mirrorGithubImages(posts, outDir) {
+  const urlToLocal = new Map();
+  const imgRe =
+    /https:\/\/private-user-images\.githubusercontent\.com\/\d+\/\d+-([0-9a-f-]{36})\.([a-z0-9]+)(?:\?[^"'\s<>]*)?/gi;
+
+  for (const post of posts) {
+    const html = String(post?.bodyHTML ?? "");
+    for (const match of html.matchAll(imgRe)) {
+      const fullUrl = match[0];
+      if (urlToLocal.has(fullUrl)) continue;
+      const uuid = match[1];
+      const ext = match[2].toLowerCase();
+      const filename = `${uuid}.${ext}`;
+      const localPath = `/blog/assets/${filename}`;
+      try {
+        const res = await fetch(fullUrl);
+        if (!res.ok) continue;
+        const buf = Buffer.from(await res.arrayBuffer());
+        const assetsDir = path.join(outDir, "blog", "assets");
+        fs.mkdirSync(assetsDir, { recursive: true });
+        fs.writeFileSync(path.join(assetsDir, filename), buf);
+        urlToLocal.set(fullUrl, localPath);
+      } catch {
+        // Fall back to permanent github.com/user-attachments/assets/<uuid> via normalizeGithubImageUrl
+      }
+    }
+  }
+
+  if (urlToLocal.size === 0) {
+    return posts;
+  }
+
+  return posts.map((post) => {
+    let bodyHTML = String(post?.bodyHTML ?? "");
+    for (const [remoteUrl, localPath] of urlToLocal.entries()) {
+      bodyHTML = bodyHTML.replaceAll(remoteUrl, localPath);
+    }
+    return { ...post, bodyHTML };
+  });
+}
+
 export async function buildSite({
   rootDir = DEFAULT_ROOT_DIR,
   outDir = DEFAULT_CONFIG.outDir,
@@ -549,9 +1738,7 @@ export async function buildSite({
     ? outDir
     : path.join(rootDir, outDir);
 
-  const allPosts = posts ?? (await fetchBlogPosts(config));
-  const latestPosts = allPosts.slice(0, config.homepagePostLimit);
-  const feedPosts = allPosts.slice(0, config.feedPostLimit);
+  const rawPosts = posts ?? (await fetchBlogPosts(config));
 
   let pinnedProjects = projects;
   if (pinnedProjects === undefined) {
@@ -575,9 +1762,16 @@ export async function buildSite({
     }
   }
 
+  const allPosts = await mirrorGithubImages(rawPosts, resolvedOutDir);
+  const latestPosts = allPosts.slice(0, config.homepagePostLimit);
+  const feedPosts = allPosts.slice(0, config.feedPostLimit);
+
   const discussionsUrl = `https://github.com/${config.owner}/${config.repo}/discussions?discussions_q=is%3Aopen+sort%3Adate_created`;
   const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
-  const renderedBlog = renderArticlesHtml(latestPosts, { discussionsUrl });
+  const renderedBlog = renderArticlesHtml(latestPosts, {
+    discussionsUrl,
+    allArticlesUrl: "/blog/",
+  });
   let builtIndexHtml = injectBlogSection(indexHtml, renderedBlog);
   if (pinnedProjects !== null) {
     builtIndexHtml = injectProjectsSection(
@@ -592,12 +1786,56 @@ export async function buildSite({
     "utf8",
   );
 
+  // Write /blog/ archive index and individual /blog/<number>-<slug>/ pages
+  const blogDir = path.join(resolvedOutDir, "blog");
+  fs.mkdirSync(blogDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(blogDir, "index.html"),
+    renderBlogIndexPageHtml(allPosts, config, { discussionsUrl }),
+    "utf8",
+  );
+
+  let postPages = 0;
+  for (const post of allPosts) {
+    if (post?.number == null) continue;
+    const postPath = getPostPath(post);
+    const relDir = postPath.replace(/^\/+|\/+$/g, "");
+    const postDir = path.join(resolvedOutDir, relDir);
+    fs.mkdirSync(postDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(postDir, "index.html"),
+      renderPostPageHtml(post, config),
+      "utf8",
+    );
+    postPages += 1;
+
+    // Also emit /blog/<number>/ redirect to the canonical slug URL so short links work
+    const shortRel = `blog/${post.number}`;
+    if (relDir !== shortRel) {
+      const shortDir = path.join(resolvedOutDir, shortRel);
+      fs.mkdirSync(shortDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(shortDir, "index.html"),
+        renderRedirectHtml(postPath),
+        "utf8",
+      );
+    }
+  }
+
   const rssXml = generateRssFeed(feedPosts, config);
   fs.writeFileSync(path.join(resolvedOutDir, "feed.xml"), rssXml, "utf8");
+
+  const sitemapXml = generateSitemapXml(allPosts, config);
+  fs.writeFileSync(
+    path.join(resolvedOutDir, "sitemap.xml"),
+    sitemapXml,
+    "utf8",
+  );
 
   return {
     outDir: resolvedOutDir,
     totalPosts: allPosts.length,
+    postPages,
     homepagePosts: latestPosts.length,
     feedPosts: feedPosts.length,
     pinnedProjects: pinnedProjects?.length ?? null,
@@ -638,6 +1876,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   });
 
   console.log(
-    `Built site to ${result.outDir} (${result.homepagePosts} homepage posts, ${result.feedPosts} RSS items, ${result.pinnedProjects ?? "fallback"} pinned projects).`,
+    `Built site to ${result.outDir} (${result.postPages} article pages, ${result.homepagePosts} homepage posts, ${result.feedPosts} RSS items, ${result.pinnedProjects ?? "fallback"} pinned projects).`,
   );
 }

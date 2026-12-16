@@ -6,15 +6,57 @@ import test from "node:test";
 import {
   buildSite,
   estimateReadingTimeMinutes,
+  extractFirstImageUrl,
   extractFirstParagraph,
   formatDisplayDate,
   generateRssFeed,
+  generateSitemapXml,
+  getPostPath,
+  getPostUrl,
   injectBlogSection,
   injectProjectsSection,
+  normalizeGithubImageUrl,
   renderArticlesHtml,
+  renderBlogIndexPageHtml,
+  renderPostPageHtml,
   renderProjectsHtml,
+  sanitizeArticleHtml,
   sanitizeInlineHtml,
+  slugifyTitle,
 } from "./build-site.mjs";
+
+test("slugifyTitle and getPostPath build stable /blog/<number>-<slug>/ paths", () => {
+  assert.equal(
+    slugifyTitle("Building a 100K-Star Rust Space Sim from Scratch"),
+    "building-a-100k-star-rust-space-sim-from-scratch",
+  );
+  assert.equal(
+    getPostPath({
+      number: 20,
+      title: "Building a 100K-Star Rust Space Sim from Scratch",
+    }),
+    "/blog/20-building-a-100k-star-rust-space-sim-from-scratch/",
+  );
+  assert.equal(
+    getPostUrl({
+      number: 20,
+      title: "Building a 100K-Star Rust Space Sim from Scratch",
+    }),
+    "https://vilgelm.com/blog/20-building-a-100k-star-rust-space-sim-from-scratch/",
+  );
+  assert.equal(
+    slugifyTitle("What's New in roas 1.3"),
+    "whats-new-in-roas-1-3",
+  );
+  assert.equal(
+    getPostPath({ number: 7, title: "!!!" }),
+    "/blog/7/",
+  );
+  assert.equal(
+    slugifyTitle("a".repeat(80), 64).length <= 64,
+    true,
+  );
+});
 
 test("extractFirstParagraph skips headings and image-only paragraphs", () => {
   const bodyHTML = `
@@ -31,6 +73,29 @@ test("extractFirstParagraph skips headings and image-only paragraphs", () => {
   );
 });
 
+test("extractFirstImageUrl extracts first safe HTTP(S) image URL", () => {
+  const html = `
+    <p><img src="javascript:alert(1)" alt="bad"></p>
+    <p><img width="1344" src="https://github.com/user-attachments/assets/abc" alt="arch"></p>
+    <p><img src="https://example.com/second.png" alt="second"></p>
+  `;
+  assert.equal(
+    extractFirstImageUrl(html),
+    "https://github.com/user-attachments/assets/abc",
+  );
+  assert.equal(
+    extractFirstImageUrl('<img src="/blog/assets/a.png" alt="local">'),
+    "https://vilgelm.com/blog/assets/a.png",
+  );
+  assert.equal(
+    normalizeGithubImageUrl(
+      "https://private-user-images.githubusercontent.com/523825/744002037-6a1c1d9c-00ab-41f1-94c9-e1fa80f4bcf4.png?jwt=secret",
+    ),
+    "https://github.com/user-attachments/assets/6a1c1d9c-00ab-41f1-94c9-e1fa80f4bcf4",
+  );
+  assert.equal(extractFirstImageUrl("<p>No images</p>"), null);
+});
+
 test("sanitizeInlineHtml strips scripts and unsafe link protocols", () => {
   const dirty =
     'Click <a href="javascript:alert(1)">bad</a> and <a href="https://example.com">good</a><script>evil()</script> <span class="x">plain</span>';
@@ -38,6 +103,31 @@ test("sanitizeInlineHtml strips scripts and unsafe link protocols", () => {
     sanitizeInlineHtml(dirty),
     'Click bad and <a href="https://example.com">good</a> plain',
   );
+});
+
+test("sanitizeArticleHtml preserves prose, code highlighting, images, and tables while stripping unsafe HTML", () => {
+  const dirty = `
+    <div class="markdown-heading">
+      <h2 id="arch">Architecture</h2>
+      <a class="anchor" href="#arch"><svg><path d="M0 0"></path></svg></a>
+    </div>
+    <p>Visit <a href="https://vilgelm.com" onclick="evil()">site</a> or <a href="javascript:alert(1)">bad</a>.</p>
+    <script>alert("xss")</script>
+    <div class="highlight highlight-source-rust"><pre><span class="pl-k">fn</span> main() {}</pre><clipboard-copy value="fn main() {}"></clipboard-copy></div>
+    <img src="https://example.com/pic.png" alt="diagram" width="800" onerror="evil()" />
+    <table><thead><tr><th align="right">Metric</th></tr></thead><tbody><tr><td>216 ms</td></tr></tbody></table>
+  `;
+
+  const clean = sanitizeArticleHtml(dirty);
+  assert.match(clean, /<h2 id="arch">Architecture<\/h2>/);
+  assert.doesNotMatch(clean, /<script|<svg|<clipboard-copy|onclick|onerror|javascript:/i);
+  assert.match(clean, /<a href="https:\/\/vilgelm\.com">site<\/a>/);
+  assert.match(clean, /<span class="pl-k">fn<\/span>/);
+  assert.match(
+    clean,
+    /<img src="https:\/\/example\.com\/pic\.png" alt="diagram" loading="lazy" width="800" \/>/,
+  );
+  assert.match(clean, /<div class="table-wrap"><table>[\s\S]*<\/table><\/div>/);
 });
 
 test("extractFirstParagraph falls back to bodyText when no <p> exists", () => {
@@ -66,10 +156,11 @@ test("estimateReadingTimeMinutes estimates minutes from text or HTML", () => {
   );
 });
 
-test("renderArticlesHtml renders reading time, comments, labels, and footer", () => {
+test("renderArticlesHtml renders reading time, comments, labels, local links, and footer", () => {
   const html = renderArticlesHtml(
     [
       {
+        number: 15,
         title: "Rust Post",
         url: "https://github.com/SVilgelm/SVilgelm/discussions/15",
         createdAt: "2026-11-30T07:00:21Z",
@@ -89,7 +180,8 @@ test("renderArticlesHtml renders reading time, comments, labels, and footer", ()
   assert.match(html, /2 comments/);
   assert.match(html, /<li class="article-tag">Rust<\/li>/);
   assert.match(html, /<li class="article-tag">CLI &amp; &lt;Tools&gt;<\/li>/);
-  assert.match(html, />All Articles<\/a>/);
+  assert.match(html, /href="\/blog\/15-rust-post\/"/);
+  assert.match(html, /href="\/blog\/" class="articles-all-link">All Articles<\/a>/);
   assert.doesNotMatch(html, /articles-rss-link/);
 });
 
@@ -105,9 +197,56 @@ test("renderArticlesHtml renders fallback when there are no posts", () => {
   );
 });
 
-test("generateRssFeed creates valid RSS 2.0 XML", () => {
+test("renderPostPageHtml renders full article, OG image, canonical URL, JSON-LD, and GitHub discussion link", () => {
+  const html = renderPostPageHtml({
+    number: 20,
+    title: "Building a 100K-Star Rust Space Sim",
+    url: "https://github.com/SVilgelm/SVilgelm/discussions/20",
+    createdAt: "2026-12-16T02:52:00Z",
+    updatedAt: "2026-12-16T03:00:00Z",
+    bodyHTML:
+      '<p>First paragraph.</p><img src="https://example.com/arch.png" alt="arch"><p>Second paragraph.</p>',
+    bodyText: "First paragraph.\n\nSecond paragraph.",
+    labels: { nodes: [{ name: "Rust" }] },
+    comments: { totalCount: 3 },
+  });
+
+  assert.match(
+    html,
+    /<link rel="canonical" href="https:\/\/vilgelm\.com\/blog\/20-building-a-100k-star-rust-space-sim\/" \/>/,
+  );
+  assert.match(
+    html,
+    /<meta property="og:image" content="https:\/\/example\.com\/arch\.png" \/>/,
+  );
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image" \/>/);
+  assert.match(html, /"@type":"BlogPosting"/);
+  assert.match(html, /Second paragraph\./);
+  assert.match(
+    html,
+    /href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\/20">Join the discussion on GitHub \(3\) &rarr;<\/a>/,
+  );
+});
+
+test("renderBlogIndexPageHtml lists all posts", () => {
+  const html = renderBlogIndexPageHtml([
+    {
+      number: 20,
+      title: "Space Sim",
+      url: "https://github.com/SVilgelm/SVilgelm/discussions/20",
+      createdAt: "2026-12-16T02:52:00Z",
+      bodyHTML: "<p>Intro.</p>",
+      bodyText: "Intro.",
+    },
+  ]);
+  assert.match(html, /<h1 class="page-title">Blog<\/h1>/);
+  assert.match(html, /href="\/blog\/20-space-sim\/"/);
+});
+
+test("generateRssFeed creates valid RSS 2.0 XML pointing to vilgelm.com with full article HTML", () => {
   const xml = generateRssFeed([
     {
+      number: 42,
       title: "Rust & Go <Notes>",
       url: "https://github.com/SVilgelm/SVilgelm/discussions/42",
       createdAt: "2026-11-29T12:00:00Z",
@@ -120,14 +259,30 @@ test("generateRssFeed creates valid RSS 2.0 XML", () => {
   assert.match(xml, /<title>Rust &amp; Go &lt;Notes&gt;<\/title>/);
   assert.match(
     xml,
-    /<guid isPermaLink="true">https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\/42<\/guid>/,
+    /<guid isPermaLink="true">https:\/\/vilgelm\.com\/blog\/42-rust-go-notes\/<\/guid>/,
   );
   assert.match(
     xml,
     /<atom:link href="https:\/\/vilgelm\.com\/feed\.xml" rel="self" type="application\/rss\+xml" \/>/,
   );
   assert.match(xml, /First &lt;code&gt;paragraph&lt;\/code&gt;\./);
-  assert.doesNotMatch(xml, /Second\./);
+  assert.match(xml, /Second\./);
+  assert.match(xml, /Discuss on GitHub/);
+});
+
+test("generateSitemapXml includes core pages and blog post URLs", () => {
+  const xml = generateSitemapXml([
+    {
+      number: 20,
+      title: "Space Sim",
+      createdAt: "2026-12-16T02:52:00Z",
+      updatedAt: "2026-12-16T03:00:00Z",
+    },
+  ]);
+  assert.match(xml, /<loc>https:\/\/vilgelm\.com\/<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/vilgelm\.com\/blog\/<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/vilgelm\.com\/blog\/20-space-sim\/<\/loc>/);
+  assert.match(xml, /<lastmod>2026-12-16<\/lastmod>/);
 });
 
 test("injectBlogSection replaces markers and rejects missing markers", () => {
@@ -180,7 +335,7 @@ test("injectProjectsSection replaces markers and rejects missing markers", () =>
   assert.throws(() => injectProjectsSection("<html></html>", "<div>x</div>"));
 });
 
-test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies only static assets", async () => {
+test("buildSite generates full blog pages, archive, sitemap, RSS, and limits homepage to 3 posts", async () => {
   const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), "svilgelm-site-"));
   try {
     const samplePosts = [1, 2, 3, 4].map((n) => ({
@@ -210,6 +365,7 @@ test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies
       projects: sampleProjects,
     });
     assert.equal(summary.homepagePosts, 3);
+    assert.equal(summary.postPages, 4);
     assert.equal(summary.feedPosts, 4);
     assert.equal(summary.pinnedProjects, 1);
 
@@ -219,16 +375,50 @@ test("buildSite limits homepage to 3 posts, includes all in feed.xml, and copies
     assert.match(builtIndex, /Article 3/);
     assert.doesNotMatch(builtIndex, /Article 4/);
     assert.doesNotMatch(builtIndex, /Second paragraph/);
+    assert.match(builtIndex, /href="\/blog\/1-article-1\/"/);
     assert.match(builtIndex, /Read full article &rarr;/);
     assert.match(
       builtIndex,
-      /<footer class="articles-footer">[\s\S]*href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\?discussions_q=is%3Aopen\+sort%3Adate_created"[\s\S]*>All Articles<\/a>/,
+      /<footer class="articles-footer">[\s\S]*href="\/blog\/"[\s\S]*>All Articles<\/a>/,
     );
     assert.match(builtIndex, /OpenAPI validator in Rust/);
     assert.doesNotMatch(builtIndex, /sv-garmin\/drive-tracker/);
 
+    // Archive page has all 4 articles
+    const blogArchive = fs.readFileSync(
+      path.join(tmpOut, "blog", "index.html"),
+      "utf8",
+    );
+    assert.match(blogArchive, /Article 1/);
+    assert.match(blogArchive, /Article 4/);
+
+    // Full post page has full body + canonical URL + GitHub discussion link
+    const post4Html = fs.readFileSync(
+      path.join(tmpOut, "blog", "4-article-4", "index.html"),
+      "utf8",
+    );
+    assert.match(post4Html, /Second paragraph 4\./);
+    assert.match(
+      post4Html,
+      /href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\/4"/,
+    );
+
+    // Short /blog/4/ redirects to /blog/4-article-4/
+    const post4Redirect = fs.readFileSync(
+      path.join(tmpOut, "blog", "4", "index.html"),
+      "utf8",
+    );
+    assert.match(post4Redirect, /url=\/blog\/4-article-4\//);
+
+    // Feed and sitemap include all 4 posts on vilgelm.com
     const builtFeed = fs.readFileSync(path.join(tmpOut, "feed.xml"), "utf8");
-    assert.match(builtFeed, /Article 4/);
+    assert.match(builtFeed, /https:\/\/vilgelm\.com\/blog\/4-article-4\//);
+
+    const builtSitemap = fs.readFileSync(
+      path.join(tmpOut, "sitemap.xml"),
+      "utf8",
+    );
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/4-article-4\//);
 
     assert.equal(fs.existsSync(path.join(tmpOut, "CNAME")), true);
     assert.equal(fs.existsSync(path.join(tmpOut, ".nojekyll")), true);
