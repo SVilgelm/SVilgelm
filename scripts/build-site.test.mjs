@@ -224,8 +224,11 @@ test("renderPostPageHtml renders full article, OG image, canonical URL, JSON-LD,
   assert.match(html, /Second paragraph\./);
   assert.match(
     html,
-    /href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\/20">Join the discussion on GitHub \(3\) &rarr;<\/a>/,
+    /href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\/20">Open discussion on GitHub \(3\) &rarr;<\/a>/,
   );
+  assert.match(html, /https:\/\/giscus\.app\/client\.js/);
+  assert.match(html, /s\.dataset\.mapping = "number"/);
+  assert.match(html, /s\.dataset\.term = "20"/);
 });
 
 test("renderBlogIndexPageHtml lists all posts", () => {

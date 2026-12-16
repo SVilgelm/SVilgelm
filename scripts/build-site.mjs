@@ -8,6 +8,7 @@ const DEFAULT_ROOT_DIR = path.resolve(__dirname, "..");
 export const DEFAULT_CONFIG = {
   owner: "SVilgelm",
   repo: "SVilgelm",
+  repoId: "R_kgDOBUkIYQ",
   categorySlug: "blog",
   siteUrl: "https://vilgelm.com",
   siteTitle: "Sergey Vilgelm — Blog",
@@ -1089,6 +1090,10 @@ const SHARED_BLOG_CSS = `
         color: #ffffff;
       }
 
+      .post-comments {
+        margin-top: 2rem;
+      }
+
       .site-footer {
         margin-top: 3rem;
         padding-top: 1.5rem;
@@ -1143,8 +1148,19 @@ const THEME_TOGGLE_SCRIPT = `
         const getEffectiveTheme = () =>
           document.documentElement.dataset.theme ||
           (mediaDark.matches ? "dark" : "light");
+        const syncGiscus = (theme) => {
+          const frame = document.querySelector("iframe.giscus-frame");
+          if (frame?.contentWindow) {
+            frame.contentWindow.postMessage(
+              { giscus: { setConfig: { theme } } },
+              "https://giscus.app",
+            );
+          }
+        };
         const sync = () => {
-          themeToggle.setAttribute("aria-pressed", String(getEffectiveTheme() === "dark"));
+          const theme = getEffectiveTheme();
+          themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+          syncGiscus(theme);
         };
         sync();
         mediaDark.addEventListener("change", sync);
@@ -1264,8 +1280,39 @@ export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
   const { header, footer } = renderSharedChrome();
   const discussLabel =
     commentCount > 0
-      ? `Join the discussion on GitHub (${commentCount})`
-      : "Discuss on GitHub";
+      ? `Open discussion on GitHub (${commentCount})`
+      : "Open discussion on GitHub";
+
+  const giscusRepo = `${config.owner ?? DEFAULT_CONFIG.owner}/${config.repo ?? DEFAULT_CONFIG.repo}`;
+  const giscusRepoId = config.repoId ?? DEFAULT_CONFIG.repoId;
+  const giscusSection =
+    post?.number != null
+      ? `        <section class="post-comments" aria-label="Giscus comments">
+          <div class="giscus"></div>
+          <script>
+            (() => {
+              const s = document.createElement("script");
+              s.src = "https://giscus.app/client.js";
+              s.async = true;
+              s.crossOrigin = "anonymous";
+              s.dataset.repo = ${JSON.stringify(giscusRepo)};
+              s.dataset.repoId = ${JSON.stringify(giscusRepoId)};
+              s.dataset.mapping = "number";
+              s.dataset.term = ${JSON.stringify(String(post.number))};
+              s.dataset.reactionsEnabled = "1";
+              s.dataset.emitMetadata = "0";
+              s.dataset.inputPosition = "top";
+              s.dataset.lang = "en";
+              s.dataset.loading = "lazy";
+              const saved = (() => {
+                try { return localStorage.getItem("theme"); } catch { return null; }
+              })();
+              s.dataset.theme = saved === "light" || saved === "dark" ? saved : "preferred_color_scheme";
+              document.querySelector(".post-comments").appendChild(s);
+            })();
+          </script>
+        </section>`
+      : "";
 
   return `<!doctype html>
 <html lang="en">
@@ -1319,6 +1366,7 @@ ${articleBodyHtml}
           <p class="post-discuss-text">Have feedback, benchmarks, or questions?</p>
           <a class="post-discuss-link" href="${discussionUrl}">${discussLabel} &rarr;</a>
         </aside>
+${giscusSection}
       </article>
     </main>
 ${footer}${THEME_TOGGLE_SCRIPT}
