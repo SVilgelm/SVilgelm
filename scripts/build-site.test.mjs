@@ -222,10 +222,7 @@ test("renderPostPageHtml renders full article, OG image, canonical URL, JSON-LD,
   assert.match(html, /<meta name="twitter:card" content="summary_large_image" \/>/);
   assert.match(html, /"@type":"BlogPosting"/);
   assert.match(html, /Second paragraph\./);
-  assert.match(
-    html,
-    /href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\/20">Open discussion on GitHub \(3\) &rarr;<\/a>/,
-  );
+  assert.doesNotMatch(html, /post-discuss/);
   assert.match(html, /https:\/\/giscus\.app\/client\.js/);
   assert.match(html, /s\.dataset\.mapping = "number"/);
   assert.match(html, /s\.dataset\.term = "20"/);
@@ -395,16 +392,13 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.match(blogArchive, /Article 1/);
     assert.match(blogArchive, /Article 4/);
 
-    // Full post page has full body + canonical URL + GitHub discussion link
+    // Full post page has full body + canonical URL + Giscus comments
     const post4Html = fs.readFileSync(
       path.join(tmpOut, "blog", "4-article-4", "index.html"),
       "utf8",
     );
     assert.match(post4Html, /Second paragraph 4\./);
-    assert.match(
-      post4Html,
-      /href="https:\/\/github\.com\/SVilgelm\/SVilgelm\/discussions\/4"/,
-    );
+    assert.match(post4Html, /s\.dataset\.term = "4"/);
 
     // Short /blog/4/ redirects to /blog/4-article-4/
     const post4Redirect = fs.readFileSync(

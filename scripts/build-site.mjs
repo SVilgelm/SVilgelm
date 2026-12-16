@@ -1054,44 +1054,10 @@ const SHARED_BLOG_CSS = `
       .pl-v, .pl-smi { color: var(--pl-v); }
       .pl-ent { color: var(--pl-ent); }
 
-      .post-discuss {
-        margin-top: 2.5rem;
-        padding: 1.25rem 1.4rem;
-        border-radius: 0.6rem;
-        background-color: var(--bg-subtle);
-        border: 1px solid var(--border);
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem 1.25rem;
-      }
-
-      .post-discuss-text {
-        margin: 0;
-        color: var(--text-muted);
-        font-size: 0.95rem;
-      }
-
-      .post-discuss-link {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.45rem 0.9rem;
-        border-radius: 0.4rem;
-        background-color: var(--link);
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 0.9rem;
-        text-decoration: none;
-      }
-
-      .post-discuss-link:hover {
-        background-color: var(--link-hover);
-        color: #ffffff;
-      }
-
       .post-comments {
-        margin-top: 2rem;
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
       }
 
       .site-footer {
@@ -1216,7 +1182,6 @@ function renderSharedChrome({ isBlogIndex = false } = {}) {
 export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
   const title = escapeHtml(post.title);
   const postUrl = getPostUrl(post, config);
-  const discussionUrl = escapeHtml(post.url);
   const description = escapeHtml(
     extractPlainDescription(post) || config.siteDescription,
   );
@@ -1278,10 +1243,6 @@ export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
   }).replaceAll("<", "\\u003c");
 
   const { header, footer } = renderSharedChrome();
-  const discussLabel =
-    commentCount > 0
-      ? `Open discussion on GitHub (${commentCount})`
-      : "Open discussion on GitHub";
 
   const giscusRepo = `${config.owner ?? DEFAULT_CONFIG.owner}/${config.repo ?? DEFAULT_CONFIG.repo}`;
   const giscusRepoId = config.repoId ?? DEFAULT_CONFIG.repoId;
@@ -1362,10 +1323,6 @@ ${header}
         <div class="article-body">
 ${articleBodyHtml}
         </div>
-        <aside class="post-discuss" aria-label="Comments">
-          <p class="post-discuss-text">Have feedback, benchmarks, or questions?</p>
-          <a class="post-discuss-link" href="${discussionUrl}">${discussLabel} &rarr;</a>
-        </aside>
 ${giscusSection}
       </article>
     </main>
