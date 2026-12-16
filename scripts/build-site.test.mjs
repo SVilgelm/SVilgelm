@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   buildSite,
+  collectTags,
   estimateReadingTimeMinutes,
   extractFirstImageUrl,
   extractFirstParagraph,
@@ -13,6 +14,7 @@ import {
   generateSitemapXml,
   getPostPath,
   getPostUrl,
+  getTagPath,
   injectBlogSection,
   injectProjectsSection,
   normalizeGithubImageUrl,
@@ -20,6 +22,7 @@ import {
   renderBlogIndexPageHtml,
   renderPostPageHtml,
   renderProjectsHtml,
+  renderTagIndexPageHtml,
   sanitizeArticleHtml,
   sanitizeInlineHtml,
   slugifyTitle,
@@ -178,8 +181,11 @@ test("renderArticlesHtml renders reading time, comments, labels, local links, an
   assert.match(html, /Nov 30, 2026/);
   assert.match(html, /2 min read/);
   assert.match(html, /2 comments/);
-  assert.match(html, /<li class="article-tag">Rust<\/li>/);
-  assert.match(html, /<li class="article-tag">CLI &amp; &lt;Tools&gt;<\/li>/);
+  assert.match(html, /<li><a class="article-tag" href="\/blog\/tag\/rust\/">Rust<\/a><\/li>/);
+  assert.match(
+    html,
+    /<li><a class="article-tag" href="\/blog\/tag\/cli-tools\/">CLI &amp; &lt;Tools&gt;<\/a><\/li>/,
+  );
   assert.match(html, /href="\/blog\/15-rust-post\/"/);
   assert.match(html, /href="\/blog\/" class="articles-all-link">All Articles<\/a>/);
   assert.doesNotMatch(html, /articles-rss-link/);
@@ -226,6 +232,35 @@ test("renderPostPageHtml renders full article, OG image, canonical URL, JSON-LD,
   assert.match(html, /https:\/\/giscus\.app\/client\.js/);
   assert.match(html, /s\.dataset\.mapping = "number"/);
   assert.match(html, /s\.dataset\.term = "20"/);
+});
+
+test("collectTags, getTagPath, and renderTagIndexPageHtml build clickable topic archives", () => {
+  assert.equal(getTagPath("100K-Star Rust Space Sim"), "/blog/tag/100k-star-rust-space-sim/");
+  const posts = [
+    {
+      number: 20,
+      title: "Space Sim",
+      createdAt: "2026-12-16T00:00:00Z",
+      bodyHTML: "<p>Intro.</p>",
+      labels: { nodes: [{ name: "Rust" }, { name: "100K-Star Rust Space Sim" }] },
+    },
+    {
+      number: 19,
+      title: "Allocators",
+      createdAt: "2026-12-07T00:00:00Z",
+      bodyHTML: "<p>Bench.</p>",
+      labels: { nodes: [{ name: "Rust" }] },
+    },
+  ];
+  const tags = collectTags(posts);
+  assert.equal(tags[0].name, "Rust");
+  assert.equal(tags[0].posts.length, 2);
+
+  const html = renderTagIndexPageHtml(tags[0]);
+  assert.match(html, /<link rel="canonical" href="https:\/\/vilgelm\.com\/blog\/tag\/rust\/" \/>/);
+  assert.match(html, /<h1 class="page-title">Rust<\/h1>/);
+  assert.match(html, /2 articles/);
+  assert.match(html, /href="\/blog\/tag\/rust\/" aria-current="page">Rust<\/a>/);
 });
 
 test("renderBlogIndexPageHtml lists all posts", () => {
@@ -347,6 +382,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       updatedAt: `2026-11-0${n}T12:00:00Z`,
       bodyHTML: `<p>First paragraph of article ${n}.</p><p>Second paragraph ${n}.</p>`,
       bodyText: `First paragraph of article ${n}.\n\nSecond paragraph ${n}.`,
+      labels: { nodes: n <= 2 ? [{ name: "Rust" }] : [{ name: "Go" }] },
     }));
 
     const sampleProjects = [
@@ -366,6 +402,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     });
     assert.equal(summary.homepagePosts, 3);
     assert.equal(summary.postPages, 4);
+    assert.equal(summary.tagPages, 2);
     assert.equal(summary.feedPosts, 4);
     assert.equal(summary.pinnedProjects, 1);
 
@@ -416,6 +453,15 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       "utf8",
     );
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/4-article-4\//);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/tag\/rust\/<\/loc>/);
+
+    const rustTagPage = fs.readFileSync(
+      path.join(tmpOut, "blog", "tag", "rust", "index.html"),
+      "utf8",
+    );
+    assert.match(rustTagPage, /Article 1/);
+    assert.match(rustTagPage, /Article 2/);
+    assert.doesNotMatch(rustTagPage, /Article 3/);
 
     assert.equal(fs.existsSync(path.join(tmpOut, "CNAME")), true);
     assert.equal(fs.existsSync(path.join(tmpOut, ".nojekyll")), true);

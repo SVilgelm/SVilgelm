@@ -492,6 +492,7 @@
       }
 
       .article-tag {
+        display: inline-block;
         padding: 0.08rem 0.5rem;
         border-radius: 999px;
         border: 1px solid var(--border);
@@ -500,6 +501,17 @@
         font-size: 0.75rem;
         font-weight: 500;
         line-height: 1.4;
+        text-decoration: none;
+        transition:
+          border-color 0.12s ease,
+          color 0.12s ease;
+      }
+
+      a.article-tag:hover,
+      a.article-tag:focus-visible {
+        border-color: var(--link);
+        color: var(--link);
+        text-decoration: none;
       }
 
       .article-title {

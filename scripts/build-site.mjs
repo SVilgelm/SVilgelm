@@ -133,6 +133,35 @@ export function slugifyTitle(title, maxLength = 64) {
   return trimmed.replace(/-+$/g, "");
 }
 
+export function getTagPath(tagName) {
+  const slug = slugifyTitle(tagName);
+  return slug ? `/blog/tag/${slug}/` : "/blog/";
+}
+
+export function collectTags(posts) {
+  const bySlug = new Map();
+  for (const post of posts ?? []) {
+    const labels = (post?.labels?.nodes ?? [])
+      .map((label) => String(label?.name ?? "").trim())
+      .filter(Boolean);
+    for (const name of labels) {
+      const slug = slugifyTitle(name);
+      if (!slug) continue;
+      let entry = bySlug.get(slug);
+      if (!entry) {
+        entry = { slug, name, posts: [] };
+        bySlug.set(slug, entry);
+      }
+      if (!entry.posts.includes(post)) {
+        entry.posts.push(post);
+      }
+    }
+  }
+  return [...bySlug.values()].sort(
+    (a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name),
+  );
+}
+
 export function getPostPath(post) {
   if (post?.number == null) {
     return String(post?.url ?? "/blog/");
@@ -500,7 +529,18 @@ export function formatDisplayDate(isoDate) {
   }).format(date);
 }
 
-function renderArticleCardHtml(post, { indent = "          " } = {}) {
+function renderTagPillsHtml(labels, { activeSlug = null } = {}) {
+  return labels
+    .map((name) => {
+      const href = escapeHtml(getTagPath(name));
+      const slug = slugifyTitle(name);
+      const current = activeSlug && slug === activeSlug ? ' aria-current="page"' : "";
+      return `<li><a class="article-tag" href="${href}"${current}>${escapeHtml(name)}</a></li>`;
+    })
+    .join("");
+}
+
+function renderArticleCardHtml(post, { indent = "          ", activeTagSlug = null } = {}) {
   const title = escapeHtml(post.title);
   const href = escapeHtml(getPostPath(post));
   const isoDate = escapeHtml(post.createdAt);
@@ -537,9 +577,7 @@ function renderArticleCardHtml(post, { indent = "          " } = {}) {
       );
     }
     if (labels.length > 0) {
-      const tagItems = labels
-        .map((name) => `<li class="article-tag">${escapeHtml(name)}</li>`)
-        .join("");
+      const tagItems = renderTagPillsHtml(labels, { activeSlug: activeTagSlug });
       lines.push(
         `${indent}    <ul class="article-tags" aria-label="Topics">${tagItems}</ul>`,
       );
@@ -852,6 +890,7 @@ const SHARED_BLOG_CSS = `
       }
 
       .article-tag {
+        display: inline-block;
         padding: 0.12rem 0.55rem;
         border-radius: 999px;
         background-color: var(--bg-subtle);
@@ -860,6 +899,32 @@ const SHARED_BLOG_CSS = `
         font-size: 0.75rem;
         font-weight: 500;
         line-height: 1.4;
+        text-decoration: none;
+        transition:
+          border-color 0.12s ease,
+          color 0.12s ease;
+      }
+
+      a.article-tag:hover,
+      a.article-tag:focus-visible,
+      a.article-tag[aria-current="page"] {
+        border-color: var(--link);
+        color: var(--link);
+        text-decoration: none;
+      }
+
+      .tag-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        list-style: none;
+        margin: -0.75rem 0 1.75rem;
+        padding: 0;
+      }
+
+      .tag-filter-bar .article-tag {
+        font-size: 0.82rem;
+        padding: 0.2rem 0.65rem;
       }
 
       .post-title,
@@ -1213,9 +1278,7 @@ export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
 
   const tagsHtml =
     labels.length > 0
-      ? `<ul class="article-tags" aria-label="Topics">${labels
-          .map((name) => `<li class="article-tag">${escapeHtml(name)}</li>`)
-          .join("")}</ul>`
+      ? `<ul class="article-tags" aria-label="Topics">${renderTagPillsHtml(labels)}</ul>`
       : "";
 
   const ogImageMeta = ogImage
@@ -1343,6 +1406,19 @@ export function renderBlogIndexPageHtml(
     discussionsUrl ??
     `https://github.com/${config.owner}/${config.repo}/discussions?discussions_q=is%3Aopen+sort%3Adate_created`;
 
+  const tags = collectTags(posts);
+  const tagBarHtml =
+    tags.length > 0
+      ? [
+          '      <ul class="tag-filter-bar" aria-label="Filter by topic">',
+          ...tags.map(
+            (t) =>
+              `        <li><a class="article-tag" href="${escapeHtml(getTagPath(t.name))}">${escapeHtml(t.name)} (${t.posts.length})</a></li>`,
+          ),
+          "      </ul>",
+        ].join("\n")
+      : "";
+
   const bodyHtml = posts.length
     ? [
         '      <div class="articles-list">',
@@ -1389,6 +1465,72 @@ ${header}
         Engineering notes on Rust, Go, distributed systems, and performance.
         Also mirrored on <a href="${escapeHtml(fallbackDiscussionsUrl)}">GitHub Discussions</a> &middot; <a href="/feed.xml">RSS</a>.
       </p>
+${tagBarHtml}
+${bodyHtml}
+    </main>
+${footer}${THEME_TOGGLE_SCRIPT}
+  </body>
+</html>
+`;
+}
+
+export function renderTagIndexPageHtml(tag, config = DEFAULT_CONFIG) {
+  const siteUrl = config.siteUrl.replace(/\/+$/, "");
+  const tagPath = getTagPath(tag.name);
+  const pageUrl = `${siteUrl}${tagPath}`;
+  const titleText = `${tag.name} — ${config.siteTitle}`;
+  const countWord = tag.posts.length === 1 ? "article" : "articles";
+  const description = `${tag.posts.length} ${countWord} tagged "${tag.name}" by Sergey Vilgelm.`;
+
+  const bodyHtml = [
+    '      <div class="articles-list">',
+    ...tag.posts.map((post) =>
+      renderArticleCardHtml(post, {
+        indent: "        ",
+        activeTagSlug: tag.slug,
+      }),
+    ),
+    "      </div>",
+  ].join("\n");
+
+  const { header, footer } = renderSharedChrome();
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="author" content="Sergey Vilgelm" />
+    <link rel="canonical" href="${escapeHtml(pageUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sergey Vilgelm" />
+    <meta property="og:title" content="${escapeHtml(titleText)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="${escapeHtml(titleText)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <link href="/assets/favicon.ico" rel="shortcut icon" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="${escapeHtml(config.siteTitle)}"
+      href="/feed.xml"
+    />
+    <title>${escapeHtml(titleText)}</title>${THEME_INIT_SCRIPT}
+    <style>${SHARED_BLOG_CSS}
+    </style>
+  </head>
+  <body>
+${header}
+    <main class="container">
+      <div class="breadcrumb">
+        <a href="/blog/">&larr; All articles</a>
+      </div>
+      <h1 class="page-title">${escapeHtml(tag.name)}</h1>
+      <p class="page-subtitle">${tag.posts.length} ${countWord}</p>
 ${bodyHtml}
     </main>
 ${footer}${THEME_TOGGLE_SCRIPT}
@@ -1439,6 +1581,14 @@ export function generateSitemapXml(posts, config = DEFAULT_CONFIG) {
       lastmod,
       changefreq: "monthly",
       priority: "0.85",
+    });
+  }
+
+  for (const tag of collectTags(posts)) {
+    entries.push({
+      loc: `${siteUrl}${getTagPath(tag.name)}`,
+      changefreq: "weekly",
+      priority: "0.70",
     });
   }
 
@@ -1827,6 +1977,17 @@ export async function buildSite({
     }
   }
 
+  const tags = collectTags(allPosts);
+  for (const tag of tags) {
+    const tagDir = path.join(blogDir, "tag", tag.slug);
+    fs.mkdirSync(tagDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(tagDir, "index.html"),
+      renderTagIndexPageHtml(tag, config),
+      "utf8",
+    );
+  }
+
   const rssXml = generateRssFeed(feedPosts, config);
   fs.writeFileSync(path.join(resolvedOutDir, "feed.xml"), rssXml, "utf8");
 
@@ -1841,6 +2002,7 @@ export async function buildSite({
     outDir: resolvedOutDir,
     totalPosts: allPosts.length,
     postPages,
+    tagPages: tags.length,
     homepagePosts: latestPosts.length,
     feedPosts: feedPosts.length,
     pinnedProjects: pinnedProjects?.length ?? null,
