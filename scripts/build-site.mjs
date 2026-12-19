@@ -30,6 +30,10 @@ const STATIC_ENTRIES = [
   "certificates",
 ];
 
+const VIEW_COUNTER_SCRIPT_URL =
+  "https://view-counter-vilgelm.svilgelm.workers.dev/tracker.js";
+const VIEW_COUNTER_SCRIPT = `\n    <script src="${VIEW_COUNTER_SCRIPT_URL}" defer></script>`;
+
 const BLOG_START_MARKER = "<!-- BLOG:START -->";
 const BLOG_END_MARKER = "<!-- BLOG:END -->";
 const PROJECTS_START_MARKER = "<!-- PROJECTS:START -->";
@@ -880,6 +884,19 @@ const SHARED_BLOG_CSS = `
         gap: 0.45rem;
       }
 
+      .post-views:empty {
+        display: none;
+      }
+
+      .post-views:not(:empty)::before {
+        content: "\\00b7";
+        margin-right: 0.45rem;
+      }
+
+      .post-views:not(:empty)::after {
+        content: " views";
+      }
+
       .article-tags {
         display: inline-flex;
         flex-wrap: wrap;
@@ -1378,7 +1395,7 @@ ${header}
       <article>
         <header>
           <div class="article-meta">
-            <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}</div>
+            <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}<span class="post-views" data-view-count></span></div>
             ${tagsHtml}
           </div>
           <h1 class="post-title">${title}</h1>
@@ -1389,7 +1406,7 @@ ${articleBodyHtml}
 ${giscusSection}
       </article>
     </main>
-${footer}${THEME_TOGGLE_SCRIPT}
+${footer}${THEME_TOGGLE_SCRIPT}${VIEW_COUNTER_SCRIPT}
   </body>
 </html>
 `;
@@ -1468,7 +1485,7 @@ ${header}
 ${tagBarHtml}
 ${bodyHtml}
     </main>
-${footer}${THEME_TOGGLE_SCRIPT}
+${footer}${THEME_TOGGLE_SCRIPT}${VIEW_COUNTER_SCRIPT}
   </body>
 </html>
 `;
@@ -1533,7 +1550,7 @@ ${header}
       <p class="page-subtitle">${tag.posts.length} ${countWord}</p>
 ${bodyHtml}
     </main>
-${footer}${THEME_TOGGLE_SCRIPT}
+${footer}${THEME_TOGGLE_SCRIPT}${VIEW_COUNTER_SCRIPT}
   </body>
 </html>
 `;
