@@ -232,6 +232,11 @@ test("renderPostPageHtml renders full article, OG image, canonical URL, JSON-LD,
   assert.match(html, /https:\/\/giscus\.app\/client\.js/);
   assert.match(html, /s\.dataset\.mapping = "number"/);
   assert.match(html, /s\.dataset\.term = "20"/);
+  assert.match(html, /<span class="post-views" data-view-count><\/span>/);
+  assert.match(
+    html,
+    /<script src="https:\/\/view-counter-vilgelm\.svilgelm\.workers\.dev\/tracker\.js" defer><\/script>/,
+  );
 });
 
 test("collectTags, getTagPath, and renderTagIndexPageHtml build clickable topic archives", () => {
