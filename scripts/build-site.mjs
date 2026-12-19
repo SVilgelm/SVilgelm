@@ -546,7 +546,11 @@ function renderTagPillsHtml(labels, { activeSlug = null } = {}) {
 
 function renderArticleCardHtml(post, { indent = "          ", activeTagSlug = null } = {}) {
   const title = escapeHtml(post.title);
-  const href = escapeHtml(getPostPath(post));
+  const postPath = getPostPath(post);
+  const href = escapeHtml(postPath);
+  const viewCountSpan = postPath.startsWith("/")
+    ? `<span class="post-views" data-view-count="${href}"></span>`
+    : "";
   const isoDate = escapeHtml(post.createdAt);
   const displayDate = escapeHtml(formatDisplayDate(post.createdAt));
   const readingMinutes = estimateReadingTimeMinutes(
@@ -573,11 +577,11 @@ function renderArticleCardHtml(post, { indent = "          ", activeTagSlug = nu
     metaParts.push(`<span>${commentCount} ${commentWord}</span>`);
   }
 
-  if (metaParts.length > 0 || labels.length > 0) {
+  if (metaParts.length > 0 || viewCountSpan || labels.length > 0) {
     lines.push(`${indent}  <div class="article-meta">`);
-    if (metaParts.length > 0) {
+    if (metaParts.length > 0 || viewCountSpan) {
       lines.push(
-        `${indent}    <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}</div>`,
+        `${indent}    <div class="article-meta-info">${metaParts.join('<span aria-hidden="true">&middot;</span>')}${viewCountSpan}</div>`,
       );
     }
     if (labels.length > 0) {
@@ -888,7 +892,7 @@ const SHARED_BLOG_CSS = `
         display: none;
       }
 
-      .post-views:not(:empty)::before {
+      .post-views:not(:first-child):not(:empty)::before {
         content: "\\00b7";
         margin-right: 0.45rem;
       }
