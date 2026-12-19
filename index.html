@@ -482,6 +482,19 @@
         gap: 0.45rem;
       }
 
+      .post-views:empty {
+        display: none;
+      }
+
+      .post-views:not(:first-child):not(:empty)::before {
+        content: "\00b7";
+        margin-right: 0.45rem;
+      }
+
+      .post-views:not(:empty)::after {
+        content: " views";
+      }
+
       .article-tags {
         display: inline-flex;
         flex-wrap: wrap;

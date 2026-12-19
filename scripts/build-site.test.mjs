@@ -187,6 +187,10 @@ test("renderArticlesHtml renders reading time, comments, labels, local links, an
     /<li><a class="article-tag" href="\/blog\/tag\/cli-tools\/">CLI &amp; &lt;Tools&gt;<\/a><\/li>/,
   );
   assert.match(html, /href="\/blog\/15-rust-post\/"/);
+  assert.match(
+    html,
+    /<span class="post-views" data-view-count="\/blog\/15-rust-post\/"><\/span>/,
+  );
   assert.match(html, /href="\/blog\/" class="articles-all-link">All Articles<\/a>/);
   assert.doesNotMatch(html, /articles-rss-link/);
 });
@@ -281,6 +285,10 @@ test("renderBlogIndexPageHtml lists all posts", () => {
   ]);
   assert.match(html, /<h1 class="page-title">Blog<\/h1>/);
   assert.match(html, /href="\/blog\/20-space-sim\/"/);
+  assert.match(
+    html,
+    /<span class="post-views" data-view-count="\/blog\/20-space-sim\/"><\/span>/,
+  );
 });
 
 test("generateRssFeed creates valid RSS 2.0 XML pointing to vilgelm.com with full article HTML", () => {
@@ -418,6 +426,14 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.doesNotMatch(builtIndex, /Article 4/);
     assert.doesNotMatch(builtIndex, /Second paragraph/);
     assert.match(builtIndex, /href="\/blog\/1-article-1\/"/);
+    assert.match(
+      builtIndex,
+      /<span class="post-views" data-view-count="\/blog\/1-article-1\/"><\/span>/,
+    );
+    assert.match(
+      builtIndex,
+      /<span class="post-views" data-view-count="\/blog\/3-article-3\/"><\/span>/,
+    );
     assert.match(builtIndex, /Read full article &rarr;/);
     assert.match(
       builtIndex,
@@ -433,6 +449,10 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     );
     assert.match(blogArchive, /Article 1/);
     assert.match(blogArchive, /Article 4/);
+    assert.match(
+      blogArchive,
+      /<span class="post-views" data-view-count="\/blog\/4-article-4\/"><\/span>/,
+    );
 
     // Full post page has full body + canonical URL + Giscus comments
     const post4Html = fs.readFileSync(
