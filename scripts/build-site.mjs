@@ -32,7 +32,10 @@ const STATIC_ENTRIES = [
 
 const VIEW_COUNTER_SCRIPT_URL =
   "https://view-counter-vilgelm.svilgelm.workers.dev/tracker.js";
+const VIEW_COUNTER_API_URL = `${new URL(VIEW_COUNTER_SCRIPT_URL).origin}/api/view`;
 const VIEW_COUNTER_SCRIPT = `\n    <script src="${VIEW_COUNTER_SCRIPT_URL}" defer></script>`;
+const CV_PDF_PATH = "/SergeyVilgelmCV.pdf";
+const CV_PAGE_PATH = "/cv/";
 
 const BLOG_START_MARKER = "<!-- BLOG:START -->";
 const BLOG_END_MARKER = "<!-- BLOG:END -->";
@@ -1236,7 +1239,7 @@ function renderSharedChrome({ isBlogIndex = false } = {}) {
         <ul class="nav-list">
           <li><a class="nav-link" href="/blog/"${isBlogIndex ? ' aria-current="page"' : ""}>Blog</a></li>
           <li><a class="nav-link" href="/#about">About</a></li>
-          <li><a class="nav-link" href="/SergeyVilgelmCV.pdf">CV</a></li>
+          <li><a class="nav-link" href="${CV_PAGE_PATH}">CV</a></li>
           <li>
             <button class="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
               <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1572,6 +1575,88 @@ export function renderRedirectHtml(targetPath) {
   </head>
   <body>
     <p>Redirecting to <a href="${escaped}">${escaped}</a>…</p>
+  </body>
+</html>
+`;
+}
+
+export function renderCvRedirectHtml(config = DEFAULT_CONFIG) {
+  const siteUrl = config.siteUrl.replace(/\/+$/, "");
+  const canonicalUrl = escapeHtml(`${siteUrl}${CV_PDF_PATH}`);
+  const target = escapeHtml(CV_PDF_PATH);
+  const slug = "/cv";
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="${canonicalUrl}" />
+    <title>Sergey Vilgelm — CV</title>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=${target}" />
+    </noscript>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        margin: 2rem;
+      }
+    </style>
+    <script>
+      (() => {
+        const target = ${JSON.stringify(CV_PDF_PATH)};
+        const api = ${JSON.stringify(VIEW_COUNTER_API_URL)};
+        const slug = ${JSON.stringify(slug)};
+        const storageKey = \`vc:seen:\${slug}\`;
+        let redirected = false;
+        const go = () => {
+          if (redirected) return;
+          redirected = true;
+          window.location.replace(target);
+        };
+
+        let alreadyCounted = false;
+        try {
+          alreadyCounted = sessionStorage.getItem(storageKey) === "1";
+        } catch {
+          // sessionStorage unavailable
+        }
+
+        if (alreadyCounted) {
+          go();
+          return;
+        }
+
+        const timer = setTimeout(go, 800);
+        fetch(api, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({
+            slug,
+            referrer: document.referrer || "",
+          }),
+          keepalive: true,
+        })
+          .then((res) => {
+            if (res.ok) {
+              try {
+                sessionStorage.setItem(storageKey, "1");
+              } catch {
+                // ignore storage failures
+              }
+            }
+          })
+          .catch(() => {})
+          .finally(() => {
+            clearTimeout(timer);
+            go();
+          });
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to <a href="${target}">SergeyVilgelmCV.pdf</a>…</p>
   </body>
 </html>
 `;
@@ -1959,6 +2044,15 @@ export async function buildSite({
   fs.writeFileSync(
     path.join(resolvedOutDir, "index.html"),
     builtIndexHtml,
+    "utf8",
+  );
+
+  // Write /cv/ tracked redirect page to /SergeyVilgelmCV.pdf
+  const cvDir = path.join(resolvedOutDir, "cv");
+  fs.mkdirSync(cvDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(cvDir, "index.html"),
+    renderCvRedirectHtml(config),
     "utf8",
   );
 
