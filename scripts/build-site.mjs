@@ -35,7 +35,7 @@ const VIEW_COUNTER_SCRIPT_URL =
 const VIEW_COUNTER_API_URL = `${new URL(VIEW_COUNTER_SCRIPT_URL).origin}/api/view`;
 const VIEW_COUNTER_SCRIPT = `\n    <script src="${VIEW_COUNTER_SCRIPT_URL}" defer></script>`;
 const CV_PDF_PATH = "/SergeyVilgelmCV.pdf";
-const CV_PAGE_PATH = "/cv/";
+const CV_PAGE_PATH = "/cv";
 
 const BLOG_START_MARKER = "<!-- BLOG:START -->";
 const BLOG_END_MARKER = "<!-- BLOG:END -->";
@@ -2047,7 +2047,7 @@ export async function buildSite({
     "utf8",
   );
 
-  // Write /cv/ tracked redirect page to /SergeyVilgelmCV.pdf
+  // Write /cv tracked redirect page to /SergeyVilgelmCV.pdf
   const cvDir = path.join(resolvedOutDir, "cv");
   fs.mkdirSync(cvDir, { recursive: true });
   fs.writeFileSync(
