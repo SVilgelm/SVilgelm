@@ -238,7 +238,7 @@ test("renderPostPageHtml renders full article, OG image, canonical URL, JSON-LD,
   assert.match(html, /s\.dataset\.mapping = "number"/);
   assert.match(html, /s\.dataset\.term = "20"/);
   assert.match(html, /<span class="post-views" data-view-count><\/span>/);
-  assert.match(html, /href="\/cv\/">CV<\/a>/);
+  assert.match(html, /href="\/cv">CV<\/a>/);
   assert.match(
     html,
     /<script src="https:\/\/view-counter-vilgelm\.svilgelm\.workers\.dev\/tracker\.js" defer><\/script>/,
@@ -503,7 +503,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.match(rustTagPage, /Article 2/);
     assert.doesNotMatch(rustTagPage, /Article 3/);
 
-    // /cv/ tracked redirect page exists alongside static SergeyVilgelmCV.pdf
+    // /cv tracked redirect page exists alongside static SergeyVilgelmCV.pdf
     const cvPage = fs.readFileSync(path.join(tmpOut, "cv", "index.html"), "utf8");
     assert.match(cvPage, /https:\/\/view-counter-vilgelm\.svilgelm\.workers\.dev\/api\/view/);
     assert.match(cvPage, /const target = "\/SergeyVilgelmCV\.pdf";/);
