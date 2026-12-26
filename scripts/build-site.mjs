@@ -72,6 +72,7 @@ const DISCUSSIONS_QUERY = `
           url
           createdAt
           updatedAt
+          body
           bodyHTML
           bodyText
           labels(first: 5) {
@@ -184,6 +185,17 @@ export function getPostUrl(post, config = DEFAULT_CONFIG) {
   }
   const siteUrl = (config.siteUrl ?? DEFAULT_CONFIG.siteUrl).replace(/\/+$/, "");
   return `${siteUrl}${postPath}`;
+}
+
+// A post first published elsewhere names the original in a comment at the very
+// start of its body: <!-- canonical: https://example.com/original -->
+export function getCanonicalUrl(post, config = DEFAULT_CONFIG) {
+  const match = /^\s*<!--\s*canonical:\s*(https:\/\/\S+)\s*-->/i.exec(
+    String(post?.body ?? ""),
+  );
+  return match && URL.canParse(match[1])
+    ? match[1]
+    : getPostUrl(post, config);
 }
 
 const ALLOWED_INLINE_TAGS = new Set([
@@ -1271,6 +1283,7 @@ function renderSharedChrome({ isBlogIndex = false } = {}) {
 export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
   const title = escapeHtml(post.title);
   const postUrl = getPostUrl(post, config);
+  const canonicalUrl = getCanonicalUrl(post, config);
   const description = escapeHtml(
     extractPlainDescription(post) || config.siteDescription,
   );
@@ -1370,7 +1383,7 @@ export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="${description}" />
     <meta name="author" content="Sergey Vilgelm" />
-    <link rel="canonical" href="${escapeHtml(postUrl)}" />
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Sergey Vilgelm" />
     <meta property="og:title" content="${title}" />
@@ -1678,6 +1691,8 @@ export function generateSitemapXml(posts, config = DEFAULT_CONFIG) {
   for (const post of posts) {
     if (post?.number == null) continue;
     const url = getPostUrl(post, config);
+    // Sitemaps should list only canonical pages.
+    if (getCanonicalUrl(post, config) !== url) continue;
     const updated = new Date(post.updatedAt || post.createdAt);
     const lastmod = Number.isNaN(updated.getTime())
       ? null

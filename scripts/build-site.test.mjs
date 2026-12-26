@@ -12,6 +12,7 @@ import {
   formatDisplayDate,
   generateRssFeed,
   generateSitemapXml,
+  getCanonicalUrl,
   getPostPath,
   getPostUrl,
   getTagPath,
@@ -243,6 +244,33 @@ test("renderPostPageHtml renders full article, OG image, canonical URL, JSON-LD,
     html,
     /<script src="https:\/\/view-counter-vilgelm\.svilgelm\.workers\.dev\/tracker\.js" defer><\/script>/,
   );
+});
+
+test("a leading canonical comment points reposts at the original and drops them from the sitemap", () => {
+  const original = "https://www.union.ai/blog-post/example";
+  const post = {
+    number: 29,
+    title: "Repost",
+    createdAt: "2026-12-22T00:12:17Z",
+    body: `<!-- canonical: ${original} -->\n\nText.`,
+    bodyHTML: "<p>Text.</p>",
+    bodyText: "Text.",
+  };
+  const ownUrl = "https://vilgelm.com/blog/29-repost/";
+
+  const html = renderPostPageHtml(post);
+  assert.ok(html.includes(`<link rel="canonical" href="${original}" />`));
+  assert.ok(html.includes(`<meta property="og:url" content="${ownUrl}" />`));
+  assert.ok(!generateSitemapXml([post]).includes(ownUrl));
+
+  for (const body of [
+    undefined,
+    "Text.",
+    `Text.\n\n<!-- canonical: ${original} -->`,
+    "<!-- canonical: javascript:alert(1) -->",
+  ]) {
+    assert.equal(getCanonicalUrl({ ...post, body }), ownUrl);
+  }
 });
 
 test("renderCvRedirectHtml tracks /cv view and redirects to /SergeyVilgelmCV.pdf", () => {
