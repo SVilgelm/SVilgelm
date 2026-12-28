@@ -22,6 +22,7 @@ import {
   renderArticlesHtml,
   renderBlogIndexPageHtml,
   renderCvRedirectHtml,
+  renderMeshwatchPageHtml,
   renderPostPageHtml,
   renderProjectsHtml,
   renderTagIndexPageHtml,
@@ -273,6 +274,24 @@ test("a leading canonical comment points reposts at the original and drops them 
   }
 });
 
+test("renderMeshwatchPageHtml renders product page with screenshots, install steps, and Projects dropdown", () => {
+  const html = renderMeshwatchPageHtml();
+  assert.match(
+    html,
+    /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/meshwatch\/" \/>/,
+  );
+  assert.match(
+    html,
+    /<meta property="og:image" content="https:\/\/vilgelm\.com\/assets\/projects\/meshwatch\/pbr-inspector\.png" \/>/,
+  );
+  assert.match(html, /"@type":"SoftwareApplication"/);
+  assert.match(html, /brew install sv-tools\/apps\/meshwatch/);
+  assert.match(html, /\/assets\/projects\/meshwatch\/wireframe-normal\.png/);
+  assert.match(html, /\/assets\/projects\/meshwatch\/character-pbr\.png/);
+  assert.match(html, /class="nav-dropdown"/);
+  assert.match(html, /href="\/projects\/meshwatch\/" aria-current="page">meshwatch<\/a>/);
+});
+
 test("renderCvRedirectHtml tracks /cv view and redirects to /SergeyVilgelmCV.pdf", () => {
   const html = renderCvRedirectHtml();
   assert.match(
@@ -459,6 +478,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.equal(summary.homepagePosts, 3);
     assert.equal(summary.postPages, 4);
     assert.equal(summary.tagPages, 2);
+    assert.equal(summary.projectPages, 1);
     assert.equal(summary.feedPosts, 4);
     assert.equal(summary.pinnedProjects, 1);
 
@@ -482,6 +502,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       builtIndex,
       /<footer class="articles-footer">[\s\S]*href="\/blog\/"[\s\S]*>All Articles<\/a>/,
     );
+    assert.match(builtIndex, /href="\/projects\/meshwatch\/"/);
     assert.match(builtIndex, /OpenAPI validator in Rust/);
     assert.doesNotMatch(builtIndex, /sv-garmin\/drive-tracker/);
 
@@ -520,8 +541,28 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       path.join(tmpOut, "sitemap.xml"),
       "utf8",
     );
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/<\/loc>/);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/4-article-4\//);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/tag\/rust\/<\/loc>/);
+
+    // /projects/meshwatch/ page, /meshwatch/ redirect, and screenshot assets
+    const meshwatchPage = fs.readFileSync(
+      path.join(tmpOut, "projects", "meshwatch", "index.html"),
+      "utf8",
+    );
+    assert.match(meshwatchPage, /<h1 class="page-title">meshwatch<\/h1>/);
+    assert.match(meshwatchPage, /pbr-inspector\.png/);
+    const meshwatchRedirect = fs.readFileSync(
+      path.join(tmpOut, "meshwatch", "index.html"),
+      "utf8",
+    );
+    assert.match(meshwatchRedirect, /url=\/projects\/meshwatch\//);
+    assert.equal(
+      fs.existsSync(
+        path.join(tmpOut, "assets", "projects", "meshwatch", "pbr-inspector.png"),
+      ),
+      true,
+    );
 
     const rustTagPage = fs.readFileSync(
       path.join(tmpOut, "blog", "tag", "rust", "index.html"),

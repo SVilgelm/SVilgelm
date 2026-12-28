@@ -6,6 +6,11 @@
     <priority>1.00</priority>
   </url>
   <url>
+    <loc>https://vilgelm.com/projects/meshwatch/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
     <loc>https://vilgelm.com/feed.xml</loc>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>

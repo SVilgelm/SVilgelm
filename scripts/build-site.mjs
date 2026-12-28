@@ -36,6 +36,14 @@ const VIEW_COUNTER_API_URL = `${new URL(VIEW_COUNTER_SCRIPT_URL).origin}/api/vie
 const VIEW_COUNTER_SCRIPT = `\n    <script src="${VIEW_COUNTER_SCRIPT_URL}" defer></script>`;
 const CV_PDF_PATH = "/SergeyVilgelmCV.pdf";
 const CV_PAGE_PATH = "/cv";
+const PROJECT_PAGES = [
+  {
+    slug: "meshwatch",
+    name: "meshwatch",
+    path: "/projects/meshwatch/",
+    shortPath: "/meshwatch/",
+  },
+];
 
 const BLOG_START_MARKER = "<!-- BLOG:START -->";
 const BLOG_END_MARKER = "<!-- BLOG:END -->";
@@ -662,6 +670,7 @@ const SHARED_BLOG_CSS = `
         --border: #e5e7eb;
         --link: #0d6efd;
         --link-hover: #0a58ca;
+        --shadow-md: 0 10px 25px rgba(17, 24, 39, 0.12);
         --header-height: 4rem;
         --pl-c: #6e7781;
         --pl-k: #cf222e;
@@ -683,6 +692,7 @@ const SHARED_BLOG_CSS = `
           --border: #30363d;
           --link: #58a6ff;
           --link-hover: #79c0ff;
+          --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.45);
           --pl-c: #8b949e;
           --pl-k: #ff7b72;
           --pl-s: #a5d6ff;
@@ -703,6 +713,7 @@ const SHARED_BLOG_CSS = `
         --border: #30363d;
         --link: #58a6ff;
         --link-hover: #79c0ff;
+        --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.45);
         --pl-c: #8b949e;
         --pl-k: #ff7b72;
         --pl-s: #a5d6ff;
@@ -752,7 +763,8 @@ const SHARED_BLOG_CSS = `
       }
 
       a:focus-visible,
-      button:focus-visible {
+      button:focus-visible,
+      summary:focus-visible {
         outline: 2px solid var(--link);
         outline-offset: 2px;
         border-radius: 0.25rem;
@@ -817,11 +829,13 @@ const SHARED_BLOG_CSS = `
       .nav-link {
         display: inline-flex;
         align-items: center;
+        gap: 0.18rem;
         padding: 0.4rem 0.65rem;
         border-radius: 0.375rem;
         color: var(--text-muted);
         text-decoration: none;
         font-weight: 500;
+        cursor: pointer;
       }
 
       .nav-link:hover,
@@ -829,6 +843,59 @@ const SHARED_BLOG_CSS = `
       .nav-link[aria-current="page"] {
         color: var(--text);
         background-color: var(--bg-subtle);
+      }
+
+      .nav-dropdown {
+        position: relative;
+      }
+
+      .nav-dropdown > summary {
+        list-style: none;
+      }
+
+      .nav-dropdown > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .nav-dropdown .caret {
+        width: 0.85rem;
+        height: 0.85rem;
+        transition: transform 0.15s ease;
+      }
+
+      .nav-dropdown[open] .caret {
+        transform: rotate(180deg);
+      }
+
+      .dropdown-menu {
+        position: absolute;
+        right: 0;
+        top: 100%;
+        z-index: 200;
+        list-style: none;
+        margin: 0.35rem 0 0;
+        padding: 0.35rem;
+        min-width: 10.5rem;
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 0.5rem;
+        box-shadow: var(--shadow-md);
+      }
+
+      .dropdown-item {
+        display: block;
+        padding: 0.45rem 0.75rem;
+        border-radius: 0.35rem;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.95rem;
+      }
+
+      .dropdown-item:hover,
+      .dropdown-item:focus-visible,
+      .dropdown-item[aria-current="page"] {
+        background-color: var(--bg-subtle);
+        color: var(--text);
       }
 
       .theme-toggle {
@@ -1210,46 +1277,359 @@ const THEME_TOGGLE_SCRIPT = `
     <script>
       (() => {
         const themeToggle = document.querySelector(".theme-toggle");
-        if (!themeToggle) return;
-        const mediaDark = window.matchMedia("(prefers-color-scheme: dark)");
-        const getEffectiveTheme = () =>
-          document.documentElement.dataset.theme ||
-          (mediaDark.matches ? "dark" : "light");
-        const syncGiscus = (theme) => {
-          const frame = document.querySelector("iframe.giscus-frame");
-          if (frame?.contentWindow) {
-            frame.contentWindow.postMessage(
-              { giscus: { setConfig: { theme } } },
-              "https://giscus.app",
-            );
-          }
-        };
-        const sync = () => {
-          const theme = getEffectiveTheme();
-          themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
-          syncGiscus(theme);
-        };
-        sync();
-        mediaDark.addEventListener("change", sync);
-        themeToggle.addEventListener("click", () => {
-          const next = getEffectiveTheme() === "dark" ? "light" : "dark";
-          document.documentElement.dataset.theme = next;
-          try {
-            localStorage.setItem("theme", next);
-          } catch {
-            // Ignore storage access errors
-          }
+        if (themeToggle) {
+          const mediaDark = window.matchMedia("(prefers-color-scheme: dark)");
+          const getEffectiveTheme = () =>
+            document.documentElement.dataset.theme ||
+            (mediaDark.matches ? "dark" : "light");
+          const syncGiscus = (theme) => {
+            const frame = document.querySelector("iframe.giscus-frame");
+            if (frame?.contentWindow) {
+              frame.contentWindow.postMessage(
+                { giscus: { setConfig: { theme } } },
+                "https://giscus.app",
+              );
+            }
+          };
+          const sync = () => {
+            const theme = getEffectiveTheme();
+            themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+            syncGiscus(theme);
+          };
           sync();
+          mediaDark.addEventListener("change", sync);
+          themeToggle.addEventListener("click", () => {
+            const next = getEffectiveTheme() === "dark" ? "light" : "dark";
+            document.documentElement.dataset.theme = next;
+            try {
+              localStorage.setItem("theme", next);
+            } catch {
+              // Ignore storage access errors
+            }
+            sync();
+          });
+        }
+
+        const dropdowns = [...document.querySelectorAll(".nav-dropdown")];
+        for (const dropdown of dropdowns) {
+          dropdown.addEventListener("toggle", () => {
+            if (!dropdown.open) return;
+            for (const other of dropdowns) {
+              if (other !== dropdown && other.open) {
+                other.open = false;
+              }
+            }
+          });
+        }
+        document.addEventListener("click", (event) => {
+          for (const dropdown of dropdowns) {
+            if (dropdown.open && !dropdown.contains(event.target)) {
+              dropdown.open = false;
+            }
+          }
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            for (const dropdown of dropdowns) {
+              dropdown.open = false;
+            }
+          }
         });
       })();
     </script>`;
 
-function renderSharedChrome({ isBlogIndex = false } = {}) {
+const PROJECT_PAGE_CSS = `
+      .project-hero {
+        margin-bottom: 2.25rem;
+      }
+
+      .project-title-row {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .project-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 13px;
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .project-title-row .page-title {
+        margin: 0;
+      }
+
+      .project-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-top: 0.3rem;
+      }
+
+      .project-badge {
+        display: inline-block;
+        padding: 0.1rem 0.55rem;
+        border-radius: 999px;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .project-lead {
+        margin: 0 0 1.25rem;
+        font-size: 1.08rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+      }
+
+      .project-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-bottom: 1.75rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.52rem 1rem;
+        border-radius: 0.45rem;
+        border: 1px solid var(--border);
+        background-color: var(--bg-subtle);
+        color: var(--text);
+        font-weight: 600;
+        font-size: 0.94rem;
+        text-decoration: none;
+        transition:
+          border-color 0.12s ease,
+          background-color 0.12s ease,
+          color 0.12s ease;
+      }
+
+      .btn:hover {
+        border-color: var(--link);
+        color: var(--link);
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background-color: var(--link);
+        border-color: var(--link);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background-color: var(--link-hover);
+        border-color: var(--link-hover);
+        color: #ffffff;
+      }
+
+      .shot-figure {
+        margin: 0;
+      }
+
+      .shot-trigger {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: zoom-in;
+      }
+
+      .shot-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 0.6rem;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+      }
+
+      .shot-figure figcaption {
+        margin-top: 0.6rem;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        text-align: center;
+      }
+
+      .project-section {
+        margin-top: 2.5rem;
+      }
+
+      .project-section h2 {
+        margin: 0 0 1rem;
+        font-size: 1.45rem;
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 640px) {
+        .feature-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .feature-card {
+        padding: 1rem 1.1rem;
+        border-radius: 0.55rem;
+        border: 1px solid var(--border);
+        background-color: var(--bg-subtle);
+      }
+
+      .feature-card h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1.02rem;
+        font-weight: 650;
+      }
+
+      .feature-card p {
+        margin: 0;
+        font-size: 0.92rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+      }
+
+      .screenshot-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .project-section pre {
+        margin: 0.75rem 0 1.25rem;
+        padding: 0.95rem 1.1rem;
+        overflow-x: auto;
+        border-radius: 0.5rem;
+        background-color: var(--bg-code);
+        border: 1px solid var(--border);
+        line-height: 1.5;
+      }
+
+      .project-section code {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.88em;
+        padding: 0.12em 0.35em;
+        border-radius: 0.25rem;
+        background-color: var(--bg-code);
+        white-space: nowrap;
+      }
+
+      .project-section pre code {
+        padding: 0;
+        background: transparent;
+        font-size: 0.875rem;
+        white-space: pre;
+      }
+
+      .license-box {
+        padding: 1.1rem 1.2rem;
+        border-radius: 0.55rem;
+        border: 1px solid var(--border);
+        background-color: var(--bg-subtle);
+      }
+
+      .license-box p {
+        margin: 0 0 0.75rem;
+        font-size: 0.95rem;
+      }
+
+      .license-box p:last-child {
+        margin-bottom: 0;
+      }
+
+      dialog.lightbox {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        max-width: min(94vw, 1360px);
+        max-height: 92vh;
+        overflow: visible;
+      }
+
+      dialog.lightbox::backdrop {
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(4px);
+      }
+
+      .lightbox-inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .lightbox-inner img {
+        max-width: 94vw;
+        max-height: 82vh;
+        width: auto;
+        height: auto;
+        border-radius: 0.6rem;
+        border: 1px solid var(--border);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      }
+
+      .lightbox-caption {
+        margin: 0;
+        color: #e6edf3;
+        font-size: 0.9rem;
+        text-align: center;
+      }
+
+      .lightbox-close {
+        position: absolute;
+        top: -2.25rem;
+        right: 0;
+        padding: 0.25rem 0.65rem;
+        border-radius: 0.375rem;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(13, 17, 23, 0.85);
+        color: #ffffff;
+        font-size: 0.85rem;
+        cursor: pointer;
+      }
+`;
+
+function renderSharedChrome({ isBlogIndex = false, activeProject = null } = {}) {
+  const projectItems = PROJECT_PAGES.map(
+    (project) =>
+      `                <li><a class="dropdown-item" href="${escapeHtml(project.path)}"${activeProject === project.slug ? ' aria-current="page"' : ""}>${escapeHtml(project.name)}</a></li>`,
+  ).join("\n");
+
   const header = `    <header class="site-header">
       <nav class="navbar container" aria-label="Primary">
         <a class="navbar-brand" href="/">Sergey Vilgelm</a>
         <ul class="nav-list">
           <li><a class="nav-link" href="/blog/"${isBlogIndex ? ' aria-current="page"' : ""}>Blog</a></li>
+          <li>
+            <details class="nav-dropdown">
+              <summary class="nav-link"${activeProject ? ' aria-current="page"' : ""}>
+                Projects
+                <svg class="icon caret" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 10l5 5 5-5H7z" />
+                </svg>
+              </summary>
+              <ul class="dropdown-menu">
+${projectItems}
+              </ul>
+            </details>
+          </li>
           <li><a class="nav-link" href="/#about">About</a></li>
           <li><a class="nav-link" href="${CV_PAGE_PATH}">CV</a></li>
           <li>
@@ -1270,6 +1650,7 @@ function renderSharedChrome({ isBlogIndex = false } = {}) {
       <span>&copy; Sergey Vilgelm</span>
       <div class="site-footer-links">
         <a href="/blog/">Blog</a>
+        <a href="/projects/meshwatch/">meshwatch</a>
         <a href="/feed.xml">RSS</a>
         <a href="https://github.com/SVilgelm">GitHub</a>
         <a href="https://x.com/svilgelm">X</a>
@@ -1278,6 +1659,325 @@ function renderSharedChrome({ isBlogIndex = false } = {}) {
     </footer>`;
 
   return { header, footer };
+}
+
+export function renderMeshwatchPageHtml(config = DEFAULT_CONFIG) {
+  const siteUrl = config.siteUrl.replace(/\/+$/, "");
+  const pageUrl = `${siteUrl}/projects/meshwatch/`;
+  const heroImageUrl = `${siteUrl}/assets/projects/meshwatch/pbr-inspector.png`;
+  const title = "meshwatch — Native Rust/wgpu .glb Asset Inspector";
+  const description =
+    "Fast, local-first, zero-telemetry .glb/.gltf 3D asset inspector and validator built in Rust with native wgpu (Metal on macOS) and egui.";
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "meshwatch",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "macOS, Linux",
+    url: pageUrl,
+    image: heroImageUrl,
+    description,
+    softwareRequirements: "macOS (Apple Silicon) for native viewer; macOS or Linux for CLI",
+    codeRepository: "https://github.com/sv-tools/meshwatch",
+    author: {
+      "@type": "Person",
+      name: "Sergey Vilgelm",
+      url: `${siteUrl}/`,
+    },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+  }).replaceAll("<", "\\u003c");
+
+  const { header, footer } = renderSharedChrome({ activeProject: "meshwatch" });
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="author" content="Sergey Vilgelm" />
+    <link rel="canonical" href="${escapeHtml(pageUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sergey Vilgelm" />
+    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    <meta property="og:image" content="${escapeHtml(heroImageUrl)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(title)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${escapeHtml(heroImageUrl)}" />
+    <link href="/assets/favicon.ico" rel="shortcut icon" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="${escapeHtml(config.siteTitle)}"
+      href="/feed.xml"
+    />
+    <title>${escapeHtml(title)} — Sergey Vilgelm</title>
+    <script type="application/ld+json">${jsonLd}</script>${THEME_INIT_SCRIPT}
+    <style>${SHARED_BLOG_CSS}${PROJECT_PAGE_CSS}
+    </style>
+  </head>
+  <body>
+${header}
+    <main class="container">
+      <div class="breadcrumb">
+        <a href="/">&larr; Home</a>
+      </div>
+
+      <section class="project-hero">
+        <div class="project-title-row">
+          <img
+            class="project-icon"
+            src="/assets/projects/meshwatch/icon.png"
+            alt="meshwatch app icon"
+            width="56"
+            height="56"
+          />
+          <div>
+            <h1 class="page-title">meshwatch</h1>
+            <div class="project-badges">
+              <span class="project-badge">Rust &amp; wgpu (Metal)</span>
+              <span class="project-badge">macOS &amp; Linux CLI</span>
+              <span class="project-badge">Zero Telemetry</span>
+              <span class="project-badge">Built-in MCP Server</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="project-lead">
+          Fast, local-first, zero-telemetry <code>.glb</code> / <code>.gltf</code>
+          3D asset inspector and game-budget validator. Built for indie game
+          developers using Rust/wgpu, Bevy, Zig, or custom engines who want to
+          verify triangle counts, watertight topology, orientation, and PBR
+          channels in milliseconds without opening Blender.
+        </p>
+
+        <div class="project-actions">
+          <a class="btn btn-primary" href="#install">Install via Homebrew</a>
+          <a class="btn" href="https://github.com/sv-tools/meshwatch">GitHub Repository</a>
+          <a class="btn" href="https://github.com/sponsors/SVilgelm?frequency=one-time">Support ($10)</a>
+        </div>
+
+        <figure class="shot-figure">
+          <button
+            class="shot-trigger"
+            type="button"
+            data-lightbox-src="/assets/projects/meshwatch/pbr-inspector.png"
+            data-lightbox-alt="meshwatch native Metal PBR viewport showing hull-frigate.glb with open boundary edge highlights and validation panel"
+          >
+            <img
+              src="/assets/projects/meshwatch/pbr-inspector.png"
+              alt="meshwatch native Metal PBR viewport showing hull-frigate.glb with open boundary edge highlights and validation panel"
+              width="1440"
+              height="900"
+            />
+          </button>
+          <figcaption>
+            Native Metal PBR viewport with multi-tab inspection, open boundary
+            edge highlights (red), and live game-asset budget validation.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="project-section">
+        <h2>Key Capabilities</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>Native Metal PBR Viewer</h3>
+            <p>
+              Opens <code>.glb</code> and <code>.gltf</code> assets in
+              milliseconds with GPU-cached multi-tab switching, drag-and-drop
+              loading, auto-framed orbit camera, and external PBR texture
+              auto-discovery.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Game-Ready Budget Validation</h3>
+            <p>
+              Automatically checks triangle budgets, spatially welded watertight
+              manifold topology (open boundary edges &amp; holes), material slot
+              counts, PBR texture presence, resolution limits, and Y-up/+Z scale.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>10 Render &amp; Debug Modes</h3>
+            <p>
+              Switch channels with a single keypress: PBR Lit, Base Color,
+              Normal, Metallic, Roughness, Emissive, AO, UVs, Clay, and
+              Backfaces — plus wireframe, 1m floor grid, and red open-edge
+              overlays.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Headless CLI &amp; Format Export</h3>
+            <p>
+              Gate CI pipelines with <code>meshwatch-cli check --json</code> or
+              repack &amp; export meshes to self-contained <code>.glb</code>,
+              <code>.obj</code> + <code>.mtl</code>, binary <code>.stl</code>,
+              and binary <code>.ply</code> from the File menu or CLI.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Built-in MCP Server for AI Agents</h3>
+            <p>
+              Exposes Streamable HTTP (<code>127.0.0.1:7842/mcp</code>) and a
+              stdio bridge (<code>meshwatch-cli mcp</code>) so AI agents can
+              load assets, orbit cameras, inspect validation reports, and
+              capture live PNG screenshots.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Local-First &amp; Zero Telemetry</h3>
+            <p>
+              No accounts, no cloud uploads, no analytics, and no license
+              servers. Everything stays on your machine and works completely
+              offline.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="project-section">
+        <h2>Screenshots</h2>
+        <div class="screenshot-grid">
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/meshwatch/wireframe-normal.png"
+              data-lightbox-alt="meshwatch Normal channel view with wireframe and open-edge overlays on hull-frigate.glb"
+            >
+              <img
+                src="/assets/projects/meshwatch/wireframe-normal.png"
+                alt="meshwatch Normal channel view with wireframe and open-edge overlays on hull-frigate.glb"
+                loading="lazy"
+                width="1440"
+                height="900"
+              />
+            </button>
+            <figcaption>
+              Isolated Normal channel with triangle wireframe and open-edge
+              overlay — spot inverted normals, topology density, and mesh holes
+              at a glance.
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/meshwatch/character-pbr.png"
+              data-lightbox-alt="meshwatch full-viewport PBR render of a 35k-triangle character with external 2K PBR textures and collapsed inspector"
+            >
+              <img
+                src="/assets/projects/meshwatch/character-pbr.png"
+                alt="meshwatch full-viewport PBR render of a 35k-triangle character with external 2K PBR textures and collapsed inspector"
+                loading="lazy"
+                width="1440"
+                height="900"
+              />
+            </button>
+            <figcaption>
+              Full-viewport Metal PBR lighting with the Inspector sidebar
+              collapsed and sibling 2K <code>albedo</code> / <code>normal</code>
+              / <code>orm</code> maps auto-discovered from disk.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="install" class="project-section">
+        <h2>Install &amp; Quick Start</h2>
+        <p>
+          Install via Homebrew from
+          <a href="https://github.com/sv-tools/homebrew-apps">sv-tools/homebrew-apps</a>
+          (installs <code>meshwatch</code> + <code>meshwatch-cli</code> on macOS
+          Apple Silicon, and <code>meshwatch-cli</code> on Linux):
+        </p>
+        <pre><code>brew install sv-tools/apps/meshwatch</code></pre>
+
+        <p>Launch the viewer or validate assets in CI:</p>
+        <pre><code># Open one or more models in tabs
+meshwatch character.glb ship.glb
+
+# Headless validation against game budgets (non-zero exit on fail)
+meshwatch-cli check asset.glb --budget 12000 --max-texture-res 2048
+
+# Convert / repack into self-contained .glb or .obj / .stl / .ply
+meshwatch-cli convert model.gltf model_packed.glb</code></pre>
+
+        <p>Or build from source with Cargo:</p>
+        <pre><code>git clone https://github.com/sv-tools/meshwatch.git
+cd meshwatch
+cargo build --release --workspace</code></pre>
+      </section>
+
+      <section class="project-section">
+        <h2>License &amp; Voluntary Support</h2>
+        <div class="license-box">
+          <p>
+            <strong>meshwatch</strong> is source-available under the custom
+            <a href="https://github.com/sv-tools/meshwatch/blob/main/LICENSE.md">Meshwatch Small Business &amp; Indie License</a>
+            (adapted from PolyForm Small Business 1.0.0): free for individuals,
+            students, noncommercial use, and indie teams with
+            <strong>fewer than 10 people</strong> and
+            <strong>less than $10,000 USD annual gross revenue</strong>.
+          </p>
+          <p>
+            If meshwatch saves you time — or your organization exceeds the Small
+            Business limit — you can support development with a voluntary
+            <strong>$10 one-time</strong> contribution or a
+            <strong>$50 commercial team license</strong> on
+            <a href="https://github.com/sponsors/SVilgelm?frequency=one-time">GitHub Sponsors</a>.
+            Honor system: no license keys, no accounts, and no online checks.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="lightbox" aria-label="Screenshot preview">
+      <div class="lightbox-inner">
+        <button class="lightbox-close" type="button" aria-label="Close preview">
+          Close (Esc)
+        </button>
+        <img src="" alt="" />
+        <p class="lightbox-caption"></p>
+      </div>
+    </dialog>
+${footer}${THEME_TOGGLE_SCRIPT}
+    <script>
+      (() => {
+        const dialog = document.querySelector("dialog.lightbox");
+        if (!dialog) return;
+        const img = dialog.querySelector("img");
+        const caption = dialog.querySelector(".lightbox-caption");
+        const closeBtn = dialog.querySelector(".lightbox-close");
+        for (const trigger of document.querySelectorAll("[data-lightbox-src]")) {
+          trigger.addEventListener("click", () => {
+            img.src = trigger.dataset.lightboxSrc;
+            img.alt = trigger.dataset.lightboxAlt || "";
+            const figCaption = trigger.closest("figure")?.querySelector("figcaption");
+            caption.textContent = figCaption ? figCaption.textContent.trim() : img.alt;
+            dialog.showModal();
+          });
+        }
+        closeBtn?.addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      })();
+    </script>${VIEW_COUNTER_SCRIPT}
+  </body>
+</html>
+`;
 }
 
 export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
@@ -1680,6 +2380,11 @@ export function generateSitemapXml(posts, config = DEFAULT_CONFIG) {
   const entries = [
     { loc: `${siteUrl}/`, changefreq: "weekly", priority: "1.00" },
     { loc: `${siteUrl}/blog/`, changefreq: "weekly", priority: "0.90" },
+    ...PROJECT_PAGES.map((project) => ({
+      loc: `${siteUrl}${project.path}`,
+      changefreq: "monthly",
+      priority: "0.90",
+    })),
     { loc: `${siteUrl}/feed.xml`, changefreq: "weekly", priority: "0.80" },
     {
       loc: `${siteUrl}/SergeyVilgelmCV.pdf`,
@@ -2071,6 +2776,23 @@ export async function buildSite({
     "utf8",
   );
 
+  // Write dedicated project pages (/projects/meshwatch/ + /meshwatch/ redirect)
+  const meshwatchDir = path.join(resolvedOutDir, "projects", "meshwatch");
+  fs.mkdirSync(meshwatchDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(meshwatchDir, "index.html"),
+    renderMeshwatchPageHtml(config),
+    "utf8",
+  );
+
+  const meshwatchShortDir = path.join(resolvedOutDir, "meshwatch");
+  fs.mkdirSync(meshwatchShortDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(meshwatchShortDir, "index.html"),
+    renderRedirectHtml("/projects/meshwatch/"),
+    "utf8",
+  );
+
   // Write /blog/ archive index and individual /blog/<number>-<slug>/ pages
   const blogDir = path.join(resolvedOutDir, "blog");
   fs.mkdirSync(blogDir, { recursive: true });
@@ -2133,6 +2855,7 @@ export async function buildSite({
     totalPosts: allPosts.length,
     postPages,
     tagPages: tags.length,
+    projectPages: PROJECT_PAGES.length,
     homepagePosts: latestPosts.length,
     feedPosts: feedPosts.length,
     pinnedProjects: pinnedProjects?.length ?? null,

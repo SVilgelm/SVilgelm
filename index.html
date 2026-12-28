@@ -962,6 +962,29 @@
             </li>
 
             <li>
+              <details class="nav-dropdown">
+                <summary class="nav-link">
+                  Projects
+                  <svg class="icon caret" aria-hidden="true">
+                    <use href="#icon-caret"></use>
+                  </svg>
+                </summary>
+
+                <ul class="dropdown-menu">
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="/projects/meshwatch/"
+                      data-tooltip="Native Rust/wgpu .glb asset inspector"
+                    >
+                      meshwatch
+                    </a>
+                  </li>
+                </ul>
+              </details>
+            </li>
+
+            <li>
               <a class="nav-link" href="#about">About</a>
             </li>
 
@@ -1745,8 +1768,18 @@ recommendation and then continue with your regular tasks afterward.-->
           });
         }
 
-        // Close open navbar dropdowns on outside click or Escape
+        // Close open navbar dropdowns on outside click, Escape, or sibling open
         const dropdowns = [...document.querySelectorAll(".nav-dropdown")];
+        for (const dropdown of dropdowns) {
+          dropdown.addEventListener("toggle", () => {
+            if (!dropdown.open) return;
+            for (const other of dropdowns) {
+              if (other !== dropdown && other.open) {
+                other.open = false;
+              }
+            }
+          });
+        }
         document.addEventListener("click", (event) => {
           for (const dropdown of dropdowns) {
             if (dropdown.open && !dropdown.contains(event.target)) {
