@@ -274,7 +274,7 @@ test("a leading canonical comment points reposts at the original and drops them 
   }
 });
 
-test("renderMeshwatchPageHtml renders product page with screenshots, install steps, and Projects dropdown", () => {
+test("renderMeshwatchPageHtml renders product page with screenshots, install steps, full CLI/config/MCP docs, and Projects dropdown", () => {
   const html = renderMeshwatchPageHtml();
   assert.match(
     html,
@@ -292,11 +292,26 @@ test("renderMeshwatchPageHtml renders product page with screenshots, install ste
   assert.match(html, /\.meshwatch\.toml/);
   assert.match(html, /GPU Vertex Skinning/);
   assert.match(html, /Native KTX2 \(BC7\/BC5\)/);
+  assert.match(html, /id="cli-reference"/);
+  assert.match(html, /id="config-reference"/);
+  assert.match(html, /id="rules-reference"/);
+  assert.match(html, /id="viewer-reference"/);
+  assert.match(html, /id="mcp-reference"/);
+  assert.match(html, /--headless/);
   assert.match(html, /--max-vertices/);
+  assert.match(html, /--warn-embedded-mb/);
+  assert.match(html, /--fix-plan/);
   assert.match(html, /--summary/);
   assert.match(html, /--prefer-ktx2/);
+  assert.match(html, /--fail-on-regression/);
   assert.match(html, /meshwatch-cli diff/);
+  assert.match(html, /meshwatch-cli inspect/);
+  assert.match(html, /meshwatch-cli convert/);
+  assert.match(html, /meshwatch-cli mcp/);
+  assert.match(html, /textures\.missing/);
+  assert.match(html, /textures\.embedded_uncompressed/);
   assert.match(html, /inspect_contact_sheet/);
+  assert.match(html, /diff_assets/);
   assert.match(html, /launch-meshwatch-demo/);
   assert.match(html, /https:\/\/meshwatch\.vilgelm\.com\//);
   assert.match(html, /class="nav-toggle"/);

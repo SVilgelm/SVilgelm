@@ -1523,6 +1523,11 @@ const PROJECT_PAGE_CSS = `
         margin-top: 2.5rem;
       }
 
+      .project-section[id],
+      .doc-subsection[id] {
+        scroll-margin-top: calc(var(--header-height) + 1.25rem);
+      }
+
       .project-section h2 {
         margin: 0 0 1rem;
         font-size: 1.45rem;
@@ -1530,6 +1535,150 @@ const PROJECT_PAGE_CSS = `
         letter-spacing: -0.015em;
         padding-bottom: 0.35rem;
         border-bottom: 1px solid var(--border);
+      }
+
+      .project-section h3 {
+        margin: 1.65rem 0 0.65rem;
+        font-size: 1.15rem;
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+      }
+
+      .project-section h4 {
+        margin: 1.25rem 0 0.5rem;
+        font-size: 0.98rem;
+        font-weight: 650;
+      }
+
+      .project-section p {
+        margin: 0 0 0.95rem;
+      }
+
+      .project-section ul {
+        margin: 0 0 1rem;
+        padding-left: 1.4rem;
+      }
+
+      .project-section li {
+        margin-bottom: 0.35rem;
+      }
+
+      .docs-toc {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        margin: 1.5rem 0 2rem;
+        padding: 0.8rem 0.95rem;
+        border-radius: 0.55rem;
+        border: 1px solid var(--border);
+        background-color: var(--bg-subtle);
+      }
+
+      .docs-toc-label {
+        font-size: 0.8rem;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-right: 0.25rem;
+      }
+
+      .docs-toc a,
+      .docs-subnav a {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background-color: var(--bg);
+        color: var(--text);
+        font-size: 0.84rem;
+        font-weight: 500;
+        text-decoration: none;
+      }
+
+      .docs-toc a:hover,
+      .docs-subnav a:hover {
+        border-color: var(--link);
+        color: var(--link);
+      }
+
+      .docs-subnav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin: 0 0 1.25rem;
+      }
+
+      .docs-subnav a code {
+        padding: 0;
+        background: transparent;
+        font-size: 0.82rem;
+      }
+
+      .doc-subsection {
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px dashed var(--border);
+      }
+
+      .doc-subsection:first-of-type {
+        margin-top: 1rem;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .doc-subsection > h3 {
+        margin-top: 0;
+      }
+
+      .docs-callout {
+        margin: 1rem 0 1.25rem;
+        padding: 0.8rem 1rem;
+        border-left: 3px solid var(--link);
+        border-radius: 0 0.45rem 0.45rem 0;
+        background-color: var(--bg-subtle);
+        font-size: 0.93rem;
+        line-height: 1.55;
+      }
+
+      .docs-callout p:last-child {
+        margin-bottom: 0;
+      }
+
+      .project-section .table-wrap {
+        overflow-x: auto;
+        margin: 0.75rem 0 1.25rem;
+      }
+
+      .project-section table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.89rem;
+        line-height: 1.5;
+      }
+
+      .project-section th,
+      .project-section td {
+        padding: 0.5rem 0.7rem;
+        border: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .project-section th {
+        background-color: var(--bg-subtle);
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .project-section td code {
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      .project-section td:first-child code {
+        white-space: nowrap;
       }
 
       .feature-grid {
@@ -1910,11 +2059,26 @@ ${header}
 
         <div class="project-actions">
           <a class="btn btn-primary" href="#demo">Try Live Web Demo</a>
+          <a class="btn" href="#cli-reference">CLI Reference</a>
           <a class="btn" href="#install">Install via Homebrew</a>
           <a class="btn" href="https://github.com/sv-tools/meshwatch/releases">Download macOS .app</a>
           <a class="btn" href="https://github.com/sv-tools/meshwatch">GitHub Repository</a>
           <a class="btn" href="https://github.com/sponsors/SVilgelm?frequency=one-time">Support ($10)</a>
         </div>
+
+        <nav class="docs-toc" aria-label="Documentation sections">
+          <span class="docs-toc-label">Docs</span>
+          <a href="#demo">Web Demo</a>
+          <a href="#features">Capabilities</a>
+          <a href="#screenshots">Screenshots</a>
+          <a href="#install">Install</a>
+          <a href="#cli-reference">CLI Reference</a>
+          <a href="#config-reference">.meshwatch.toml</a>
+          <a href="#rules-reference">Validation Rules</a>
+          <a href="#viewer-reference">Viewer Shortcuts</a>
+          <a href="#mcp-reference">MCP Server</a>
+          <a href="#license">License</a>
+        </nav>
 
         <figure class="shot-figure">
           <button
@@ -1975,7 +2139,7 @@ ${header}
         </div>
       </section>
 
-      <section class="project-section">
+      <section id="features" class="project-section">
         <h2>Key Capabilities</h2>
         <div class="feature-grid">
           <div class="feature-card">
@@ -2064,7 +2228,7 @@ ${header}
         </div>
       </section>
 
-      <section class="project-section">
+      <section id="screenshots" class="project-section">
         <h2>Screenshots</h2>
         <div class="screenshot-grid">
           <figure class="shot-figure">
@@ -2171,7 +2335,859 @@ cd meshwatch
 cargo build --release --workspace</code></pre>
       </section>
 
-      <section class="project-section">
+      <section id="cli-reference" class="project-section">
+        <h2>CLI Reference</h2>
+        <p>
+          <strong>meshwatch</strong> ships two binaries:
+          <code>meshwatch</code> (the native Metal/wgpu desktop viewer and
+          windowless offscreen MCP server) and <code>meshwatch-cli</code> (the
+          headless command-line validator, pack differ, inspector, converter,
+          and stdio MCP bridge for CI pipelines and AI agents).
+        </p>
+
+        <nav class="docs-subnav" aria-label="CLI commands">
+          <a href="#cli-meshwatch"><code>meshwatch</code></a>
+          <a href="#cli-check"><code>check</code></a>
+          <a href="#cli-diff"><code>diff</code></a>
+          <a href="#cli-inspect"><code>inspect</code></a>
+          <a href="#cli-convert"><code>convert</code></a>
+          <a href="#cli-mcp"><code>mcp</code></a>
+          <a href="#cli-about"><code>about</code></a>
+          <a href="#cli-env">Env &amp; Exit Codes</a>
+        </nav>
+
+        <div id="cli-meshwatch" class="doc-subsection">
+          <h3><code>meshwatch [OPTIONS] [FILES...]</code></h3>
+          <p>
+            Launches the native 3D inspector window, opens one or more assets in
+            tabs, or runs a windowless offscreen GPU MCP server via
+            <code>--headless</code>. Automatically binds a local Streamable HTTP
+            MCP endpoint on <code>127.0.0.1:7842/mcp</code> unless disabled.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Argument / Option</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>[FILES...]</code></td>
+                  <td><em>none</em></td>
+                  <td>One or more <code>.glb</code>/<code>.gltf</code> models or <code>.png</code>/<code>.jpg</code>/<code>.ktx2</code> textures to open on startup (each model opens in its own tab).</td>
+                </tr>
+                <tr>
+                  <td><code>--headless</code></td>
+                  <td><code>false</code></td>
+                  <td>Run as a windowless offscreen GPU MCP server (no GUI window or Dock icon). Ideal for CI jobs and autonomous AI agent visual QA.</td>
+                </tr>
+                <tr>
+                  <td><code>--texture-root &lt;DIR&gt;</code></td>
+                  <td><em>none</em></td>
+                  <td>Extra root directory searched for external texture URIs (repeatable; complements <code>[textures] search_roots</code> in <code>.meshwatch.toml</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--prefer-ktx2</code></td>
+                  <td><code>false</code></td>
+                  <td>Prefer a sibling <code>.ktx2</code> texture when a glTF references <code>.png</code>/<code>.jpg</code>, loading native GPU BCn textures and reporting compressed VRAM.</td>
+                </tr>
+                <tr>
+                  <td><code>--mcp-port &lt;PORT&gt;</code></td>
+                  <td><code>7842</code></td>
+                  <td>Port for the local Streamable HTTP MCP server (<code>0</code> disables it; also reads <code>MESHWATCH_MCP_PORT</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--no-mcp</code></td>
+                  <td><code>false</code></td>
+                  <td>Disable the embedded local MCP HTTP server completely.</td>
+                </tr>
+                <tr>
+                  <td><code>-h</code>, <code>--help</code></td>
+                  <td>&mdash;</td>
+                  <td>Print CLI usage and exit immediately without opening a GUI window.</td>
+                </tr>
+                <tr>
+                  <td><code>-V</code>, <code>--version</code></td>
+                  <td>&mdash;</td>
+                  <td>Print version information and exit immediately.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code># Open two LOD variants in tabs for side-by-side inspection
+meshwatch hero_lod0.glb hero_lod1.glb
+
+# Open a model with external HD KTX2 textures from a separate pack directory
+meshwatch --prefer-ktx2 --texture-root ./packs/hd character.gltf
+
+# Start a windowless offscreen GPU MCP server for AI agents on port 7842
+meshwatch --headless --prefer-ktx2
+
+# Run viewer completely standalone without binding any local port
+meshwatch --no-mcp prop.glb</code></pre>
+        </div>
+
+        <div id="cli-check" class="doc-subsection">
+          <h3><code>meshwatch-cli check [OPTIONS] &lt;PATHS&gt;...</code></h3>
+          <p>
+            Validates one or more <code>.glb</code>/<code>.gltf</code> files or
+            directories in parallel against auto-discovered
+            <code>.meshwatch.toml</code> rules, an explicit
+            <code>--preset</code>/<code>--config</code> file, or CLI threshold
+            overrides.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Argument / Option</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>&lt;PATHS&gt;...</code></td>
+                  <td><em>required</em></td>
+                  <td>One or more <code>.glb</code>/<code>.gltf</code> files or folders to validate.</td>
+                </tr>
+                <tr>
+                  <td><code>-r</code>, <code>--recursive</code></td>
+                  <td><code>false</code></td>
+                  <td>Recursively scan directories for all <code>.glb</code> and <code>.gltf</code> assets.</td>
+                </tr>
+                <tr>
+                  <td><code>--preset &lt;FILE&gt;</code><br /><code>--config &lt;FILE&gt;</code></td>
+                  <td><em>auto-discover</em></td>
+                  <td>Explicit validation preset or full project <code>.meshwatch.toml</code> (with <code>[[overrides]]</code> globs) or <code>.json</code> preset. Works even for asset packs outside the config directory.</td>
+                </tr>
+                <tr>
+                  <td><code>--budget &lt;N&gt;</code></td>
+                  <td><code>12000</code></td>
+                  <td>Override hard maximum triangle budget (<code>geometry.triangles</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--warn-budget &lt;N&gt;</code></td>
+                  <td><code>10000</code></td>
+                  <td>Override soft warning triangle threshold.</td>
+                </tr>
+                <tr>
+                  <td><code>--max-vertices &lt;N&gt;</code></td>
+                  <td><em>unset</em></td>
+                  <td>Override hard maximum vertex budget (<code>geometry.vertices</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--warn-vertices &lt;N&gt;</code></td>
+                  <td><em>unset</em></td>
+                  <td>Override soft warning vertex threshold.</td>
+                </tr>
+                <tr>
+                  <td><code>--max-materials &lt;N&gt;</code></td>
+                  <td><code>1</code></td>
+                  <td>Override maximum material slot count (<code>materials.count</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--max-texture-res &lt;PX&gt;</code></td>
+                  <td><code>2048</code></td>
+                  <td>Override maximum texture width/height in pixels (<code>textures.resolution</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--texture-root &lt;DIR&gt;</code></td>
+                  <td><em>none</em></td>
+                  <td>Extra root directory searched for external texture URIs (repeatable).</td>
+                </tr>
+                <tr>
+                  <td><code>--prefer-ktx2</code></td>
+                  <td><code>false</code></td>
+                  <td>Prefer sibling <code>.ktx2</code> textures when glTF references <code>.png</code>/<code>.jpg</code> for accurate BCn compressed VRAM estimation.</td>
+                </tr>
+                <tr>
+                  <td><code>--warn-embedded-mb &lt;MB&gt;</code></td>
+                  <td><code>16.0</code></td>
+                  <td>Warn when embedded uncompressed PNG/JPG RGBA8 texture VRAM exceeds threshold in MiB, reporting BC7/BC5 savings (<code>0</code> disables).</td>
+                </tr>
+                <tr>
+                  <td><code>--allow-open-edges</code></td>
+                  <td><code>false</code></td>
+                  <td>Allow open boundary edges without failing or warning (ideal for foliage, hair, cloth, or flat panels).</td>
+                </tr>
+                <tr>
+                  <td><code>--max-non-manifold-edges &lt;N&gt;</code></td>
+                  <td><em>unset</em></td>
+                  <td>Hard cap on non-manifold edges (<code>topology.non_manifold</code>), evaluated independently of <code>require_watertight</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>--max-degenerate-triangles &lt;N&gt;</code></td>
+                  <td><em>unset</em></td>
+                  <td>Hard cap on zero-area / collapsed triangles (<code>topology.degenerate_triangles</code>), evaluated independently of <code>require_watertight</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>--strict</code></td>
+                  <td><code>false</code></td>
+                  <td>Treat any warning as a failure (returns exit code <code>1</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--summary</code></td>
+                  <td><code>false</code></td>
+                  <td>Print a concise batch summary grouping failures &amp; warnings by rule ID (with worst offenders) plus Peak Metrics across all checked models.</td>
+                </tr>
+                <tr>
+                  <td><code>--fix-plan</code></td>
+                  <td><code>false</code></td>
+                  <td>Include actionable remediation steps (ready-to-run <code>toktx</code> BC7/BC5 commands, Blender weld/decimate/cleanup hints) for every warning or failure.</td>
+                </tr>
+                <tr>
+                  <td><code>--top &lt;N&gt;</code></td>
+                  <td><code>5</code></td>
+                  <td>Maximum worst offenders listed per rule in <code>--summary</code> output and JSON <code>summary</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>--json</code></td>
+                  <td><code>false</code></td>
+                  <td>Emit machine-readable JSON using a single unified schema (<code>{preset, total, passed, warned, failed, summary, results}</code>) for both single files and folders.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code># Validate a single model with custom budgets, topology caps, and a remediation plan
+meshwatch-cli check hero.glb \
+  --budget 15000 --max-vertices 20000 \
+  --allow-open-edges --max-non-manifold-edges 0 --max-degenerate-triangles 10 \
+  --fix-plan
+
+# CI batch audit of an external HD pack using your repo's .meshwatch.toml with [[overrides]]
+meshwatch-cli check -r /path/to/hd-pack \
+  --config .meshwatch.toml --prefer-ktx2 \
+  --summary --top 10 --strict
+
+# Disable the embedded uncompressed texture warning on a prototype folder
+meshwatch-cli check -r prototypes/ --warn-embedded-mb 0
+
+# Pipe unified JSON output into jq to list all failing asset paths
+meshwatch-cli check -r assets/ --json | jq -r '.results[] | select(.report.overall == "fail") | .path'</code></pre>
+        </div>
+
+        <div id="cli-diff" class="doc-subsection">
+          <h3><code>meshwatch-cli diff [OPTIONS] &lt;OLD&gt; &lt;NEW&gt;</code></h3>
+          <p>
+            Compares two <code>.glb</code>/<code>.gltf</code> files or two asset
+            pack directories to report added/removed/changed models, triangle,
+            vertex, and VRAM deltas, and newly introduced or fixed validation
+            failures &amp; warnings.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Argument / Option</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>&lt;OLD&gt;</code></td>
+                  <td><em>required</em></td>
+                  <td>Baseline (old) <code>.glb</code>/<code>.gltf</code> file or pack directory.</td>
+                </tr>
+                <tr>
+                  <td><code>&lt;NEW&gt;</code></td>
+                  <td><em>required</em></td>
+                  <td>Updated (new) <code>.glb</code>/<code>.gltf</code> file or pack directory.</td>
+                </tr>
+                <tr>
+                  <td><code>--preset &lt;FILE&gt;</code><br /><code>--config &lt;FILE&gt;</code></td>
+                  <td><em>auto-discover</em></td>
+                  <td>Validation preset or full <code>.meshwatch.toml</code> (with <code>[[overrides]]</code>) applied identically to both sides.</td>
+                </tr>
+                <tr>
+                  <td><code>--texture-root &lt;DIR&gt;</code></td>
+                  <td><em>none</em></td>
+                  <td>Extra root directory searched for external texture URIs (repeatable).</td>
+                </tr>
+                <tr>
+                  <td><code>--prefer-ktx2</code></td>
+                  <td><code>false</code></td>
+                  <td>Prefer sibling <code>.ktx2</code> textures when glTF references <code>.png</code>/<code>.jpg</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>-r</code>, <code>--recursive</code></td>
+                  <td><code>true</code> (dirs)</td>
+                  <td>Recursively scan pack directories (enabled automatically when comparing directories).</td>
+                </tr>
+                <tr>
+                  <td><code>--summary</code></td>
+                  <td><code>false</code></td>
+                  <td>Print concise summary of totals, new/fixed failures, and top triangle/VRAM deltas.</td>
+                </tr>
+                <tr>
+                  <td><code>--top &lt;N&gt;</code></td>
+                  <td><code>5</code></td>
+                  <td>Maximum largest triangle and VRAM deltas displayed (default <code>5</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--fail-on-regression</code></td>
+                  <td><code>false</code></td>
+                  <td>Exit with code <code>1</code> if any new validation failures were introduced in <code>&lt;NEW&gt;</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>--json</code></td>
+                  <td><code>false</code></td>
+                  <td>Emit machine-readable JSON diff report.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code># Compare a re-exported model before committing
+meshwatch-cli diff hero_v1.glb hero_v2.glb
+
+# Gate an asset pack update in CI — fail if any new validation failures appear
+meshwatch-cli diff packs/v1/ packs/v2/ \
+  --config .meshwatch.toml --prefer-ktx2 \
+  --summary --top 10 --fail-on-regression
+
+# Export structured diff metrics for a PR comment bot
+meshwatch-cli diff packs/v1/ packs/v2/ --prefer-ktx2 --json &gt; pack-diff.json</code></pre>
+        </div>
+
+        <div id="cli-inspect" class="doc-subsection">
+          <h3><code>meshwatch-cli inspect [OPTIONS] &lt;PATH&gt;</code></h3>
+          <p>
+            Prints detailed geometry, topology, bounding-box &amp; pivot,
+            skinning/animation, material, resolved texture source paths, and
+            estimated VRAM metrics without failing on validation rules.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Argument / Option</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>&lt;PATH&gt;</code></td>
+                  <td><em>required</em></td>
+                  <td>Path to the <code>.glb</code> or <code>.gltf</code> asset to inspect.</td>
+                </tr>
+                <tr>
+                  <td><code>--preset &lt;FILE&gt;</code><br /><code>--config &lt;FILE&gt;</code></td>
+                  <td><em>auto-discover</em></td>
+                  <td>Load texture resolution settings (<code>search_roots</code>, <code>prefer_ktx2</code>) from a specific config file.</td>
+                </tr>
+                <tr>
+                  <td><code>--texture-root &lt;DIR&gt;</code></td>
+                  <td><em>none</em></td>
+                  <td>Extra root directory searched for external texture URIs (repeatable).</td>
+                </tr>
+                <tr>
+                  <td><code>--prefer-ktx2</code></td>
+                  <td><code>false</code></td>
+                  <td>Prefer sibling <code>.ktx2</code> textures when glTF references <code>.png</code>/<code>.jpg</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>--json</code></td>
+                  <td><code>false</code></td>
+                  <td>Emit machine-readable JSON metadata (including per-texture <code>format</code>, <code>usages</code>, and resolved <code>source_path</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code># Human-readable inspection of mesh, skeleton, textures, and VRAM
+meshwatch-cli inspect character.glb --prefer-ktx2
+
+# Extract resolved texture paths and formats as JSON
+meshwatch-cli inspect scene.gltf --texture-root ./hd --json | jq '.textures'</code></pre>
+        </div>
+
+        <div id="cli-convert" class="doc-subsection">
+          <h3><code>meshwatch-cli convert [OPTIONS] &lt;INPUT&gt; &lt;OUTPUT&gt;</code></h3>
+          <p>
+            Converts or repacks a <code>.glb</code>/<code>.gltf</code> asset
+            into a self-contained binary <code>.glb</code> (embedding external
+            buffers &amp; textures), Wavefront <code>.obj</code> (plus
+            <code>.mtl</code>), binary <code>.stl</code>, or <code>.ply</code>.
+            Output format is inferred from <code>&lt;OUTPUT&gt;</code>&rsquo;s
+            file extension.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Argument / Option</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>&lt;INPUT&gt;</code></td>
+                  <td><em>required</em></td>
+                  <td>Source <code>.glb</code> or <code>.gltf</code> asset path.</td>
+                </tr>
+                <tr>
+                  <td><code>&lt;OUTPUT&gt;</code></td>
+                  <td><em>required</em></td>
+                  <td>Destination path ending in <code>.glb</code>, <code>.obj</code>, <code>.stl</code>, or <code>.ply</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>--preset &lt;FILE&gt;</code><br /><code>--config &lt;FILE&gt;</code></td>
+                  <td><em>auto-discover</em></td>
+                  <td>Config file providing texture search roots and <code>prefer_ktx2</code> when repacking external textures.</td>
+                </tr>
+                <tr>
+                  <td><code>--texture-root &lt;DIR&gt;</code></td>
+                  <td><em>none</em></td>
+                  <td>Extra root directory searched for external texture URIs (repeatable).</td>
+                </tr>
+                <tr>
+                  <td><code>--prefer-ktx2</code></td>
+                  <td><code>false</code></td>
+                  <td>Prefer sibling <code>.ktx2</code> textures when resolving external references.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code># Repack a loose .gltf + external textures into a single portable .glb
+meshwatch-cli convert scene.gltf scene_packed.glb --texture-root ./textures
+
+# Export geometry to binary STL (3D printing) or OBJ+MTL
+meshwatch-cli convert prop.glb prop.stl
+meshwatch-cli convert prop.glb prop.obj</code></pre>
+        </div>
+
+        <div id="cli-mcp" class="doc-subsection">
+          <h3><code>meshwatch-cli mcp [OPTIONS]</code></h3>
+          <p>
+            Runs an MCP JSON-RPC 2.0 stdio bridge that forwards tool calls to a
+            running <code>meshwatch</code> instance over localhost HTTP. If
+            <code>meshwatch</code> is not running yet, the bridge auto-launches
+            it on demand (in GUI mode by default, or windowless offscreen GPU
+            mode with <code>--headless</code>).
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>Default</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>--host &lt;HOST&gt;</code></td>
+                  <td><code>127.0.0.1</code></td>
+                  <td>Host of the target <code>meshwatch</code> Streamable HTTP MCP server.</td>
+                </tr>
+                <tr>
+                  <td><code>--port &lt;PORT&gt;</code></td>
+                  <td><code>7842</code></td>
+                  <td>Port of the MCP server (falls back to <code>MESHWATCH_MCP_PORT</code>, then <code>7842</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>--headless</code></td>
+                  <td><code>false</code></td>
+                  <td>Auto-launch <code>meshwatch --headless</code> (windowless offscreen GPU rendering) when starting on demand. Also enabled by <code>MESHWATCH_HEADLESS=1</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <pre><code># Start stdio MCP bridge with automatic windowless offscreen GPU backend
+meshwatch-cli mcp --headless
+
+# Connect to an already-running GUI viewer on a custom port
+meshwatch-cli mcp --port 7890</code></pre>
+        </div>
+
+        <div id="cli-about" class="doc-subsection">
+          <h3><code>meshwatch-cli about [--json]</code></h3>
+          <p>
+            Displays version, license summary, repository URL, and author links.
+            Pass <code>--json</code> for machine-readable output.
+          </p>
+        </div>
+
+        <div id="cli-env" class="doc-subsection">
+          <h3>Environment Variables &amp; Exit Codes</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Variable / Exit Code</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>MESHWATCH_MCP_PORT</code></td>
+                  <td>Default port for <code>meshwatch</code> and <code>meshwatch-cli mcp</code> when <code>--mcp-port</code> / <code>--port</code> is not passed (default <code>7842</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>MESHWATCH_HEADLESS</code></td>
+                  <td>Set to <code>1</code> or <code>true</code> so <code>meshwatch-cli mcp</code> auto-launches <code>meshwatch --headless</code> without needing <code>--headless</code> on the CLI.</td>
+                </tr>
+                <tr>
+                  <td><code>NO_COLOR</code></td>
+                  <td>Disables ANSI terminal color output in <code>meshwatch-cli</code>.</td>
+                </tr>
+                <tr>
+                  <td>Exit <code>0</code></td>
+                  <td>All checked assets passed (or only warned when <code>--strict</code> is not set); <code>diff</code> had no regressions.</td>
+                </tr>
+                <tr>
+                  <td>Exit <code>1</code></td>
+                  <td>One or more validation rules failed, any warning occurred under <code>--strict</code>, or <code>diff --fail-on-regression</code> detected newly introduced failures.</td>
+                </tr>
+                <tr>
+                  <td>Exit <code>2</code></td>
+                  <td>CLI usage error, invalid/unknown key in <code>.meshwatch.toml</code>, or unreadable/corrupt asset file.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="config-reference" class="project-section">
+        <h2><code>.meshwatch.toml</code> Configuration Reference</h2>
+        <p>
+          Place a single <code>.meshwatch.toml</code> (or
+          <code>meshwatch.toml</code>) at the root of your repository. Both
+          <code>meshwatch</code> and <code>meshwatch-cli</code> automatically
+          walk upward from each inspected asset to discover it — or pass it
+          explicitly via <code>--preset</code> / <code>--config</code> when
+          validating external asset packs outside the repo. Unknown or
+          misspelled keys are rejected immediately with line numbers and exit
+          code <code>2</code>.
+        </p>
+
+        <pre><code>name = "Game Asset Budgets"
+description = "Project-wide defaults with per-folder [[overrides]]"
+
+[orientation]
+expected_up = "Y"           # Informational convention label (visual check)
+expected_front = "+Z"       # Informational convention label (visual check)
+units = "meters"
+min_dimension_meters = 0.01
+max_dimension_meters = 100.0
+
+[geometry]
+warn_triangles = 10000
+max_triangles = 12000
+warn_vertices = 12000       # Optional
+max_vertices = 16000        # Optional
+
+[topology]
+require_watertight = true
+weld_epsilon_meters = 0.0001
+# open_edges_severity = "off"       # Optional: "off" | "warn" | "fail"
+max_non_manifold_edges = 0          # Optional hard cap (independent of require_watertight)
+max_degenerate_triangles = 20       # Optional hard cap (independent of require_watertight)
+
+[materials]
+max_materials = 1
+fail_on_excess = false
+
+[textures]
+max_resolution = 2048
+require_base_color = true
+require_normal = true
+require_metallic_roughness = true
+fail_on_missing_maps = false
+prefer_ktx2 = true                  # Prefer sibling .ktx2 for compressed BCn VRAM
+warn_embedded_uncompressed_mb = 16.0 # Warn on large embedded PNG/JPG (0 disables)
+
+# Overrides apply in order — later matching rules refine earlier ones.
+[[overrides]]
+glob = "**/characters/**/*.glb"
+geometry = { warn_triangles = 25000, max_triangles = 35000, max_vertices = 40000 }
+topology = { require_watertight = false, max_non_manifold_edges = 0, max_degenerate_triangles = 40 }
+materials = { max_materials = 4 }
+
+[[overrides]]
+glob = "**/*_lod1.glb"
+geometry = { warn_triangles = 3000, max_triangles = 5000 }
+
+[[overrides]]
+glob = "**/assets/hd/**/*.glb"
+textures = { max_resolution = 4096, search_roots = ["assets/hd"] }</code></pre>
+
+        <div class="docs-callout">
+          <p>
+            <strong>Tip — Scope <code>search_roots</code> inside <code>[[overrides]]</code>:</strong>
+            Ancestor pack roots (such as <code>assets/hd/</code> containing a
+            sibling <code>textures/</code> folder) are auto-discovered without
+            any configuration. Setting <code>search_roots</code> at the top
+            level can accidentally resolve low-poly models to same-named HD
+            textures; scope it to an <code>[[overrides]]</code> block instead.
+            Whenever an external texture matches more than one file, meshwatch
+            raises a <code>textures.ambiguous</code> warning naming all
+            candidates.
+          </p>
+        </div>
+
+        <p>
+          <strong>Glob matching for external packs:</strong> For assets inside
+          the config&rsquo;s directory, <code>[[overrides]]</code> globs match
+          the POSIX path relative to <code>.meshwatch.toml</code>. For assets
+          outside the config&rsquo;s directory (for example via
+          <code>--config .meshwatch.toml</code>), globs match against the
+          canonical POSIX path, so leading <code>**/</code> patterns such as
+          <code>**/assets/hd/models/**</code> work seamlessly in both cases.
+        </p>
+      </section>
+
+      <section id="rules-reference" class="project-section">
+        <h2>Validation Rules Reference</h2>
+        <p>
+          Every check emits a stable rule ID used in CLI <code>--summary</code>
+          grouping, <code>--json</code> reports, <code>diff</code> regressions,
+          and <code>--fix-plan</code> remediation actions:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rule ID</th>
+                <th>What It Checks</th>
+                <th>Default / Config Keys</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>geometry.triangles</code></td>
+                <td>Total triangle count vs soft warning and hard budget.</td>
+                <td>Warn &gt; <code>10000</code>, fail &gt; <code>12000</code> (<code>geometry.warn_triangles</code>, <code>max_triangles</code>, <code>--budget</code>).</td>
+              </tr>
+              <tr>
+                <td><code>geometry.vertices</code></td>
+                <td>Total vertex count vs soft warning and hard budget (active when configured).</td>
+                <td>Unset by default (<code>geometry.warn_vertices</code>, <code>max_vertices</code>, <code>--max-vertices</code>).</td>
+              </tr>
+              <tr>
+                <td><code>topology.watertight</code></td>
+                <td>Open boundary edges (and non-manifold warning if no dedicated cap is set) after spatial welding.</td>
+                <td><code>require_watertight = true</code>, <code>weld_epsilon_meters = 0.0001</code>, optional <code>open_edges_severity = "off" | "warn" | "fail"</code>.</td>
+              </tr>
+              <tr>
+                <td><code>topology.non_manifold</code></td>
+                <td>Hard limit on edges shared by 3+ triangles (evaluated independently of watertightness).</td>
+                <td>Unset by default (<code>topology.max_non_manifold_edges</code>, <code>--max-non-manifold-edges</code>).</td>
+              </tr>
+              <tr>
+                <td><code>topology.degenerate_triangles</code></td>
+                <td>Hard limit on zero-area / collapsed triangles (evaluated independently of watertightness).</td>
+                <td>Unset by default (<code>topology.max_degenerate_triangles</code>, <code>--max-degenerate-triangles</code>).</td>
+              </tr>
+              <tr>
+                <td><code>materials.count</code></td>
+                <td>Material slot count per asset.</td>
+                <td>Max <code>1</code>, warns unless <code>materials.fail_on_excess = true</code> (<code>--max-materials</code>).</td>
+              </tr>
+              <tr>
+                <td><code>textures.resolution</code></td>
+                <td>Maximum width/height across embedded &amp; external textures (including KTX2 headers).</td>
+                <td>Fail &gt; <code>2048</code> px (<code>textures.max_resolution</code>, <code>--max-texture-res</code>).</td>
+              </tr>
+              <tr>
+                <td><code>textures.pbr_maps</code></td>
+                <td>Presence of Base Color, Normal, and Metallic-Roughness texture bindings on materials.</td>
+                <td>All 3 required; warns unless <code>textures.fail_on_missing_maps = true</code>.</td>
+              </tr>
+              <tr>
+                <td><code>textures.missing</code></td>
+                <td>Unresolved external texture URIs referenced by glTF (separate from unbound PBR slots).</td>
+                <td>Warns (or fails when <code>textures.fail_on_missing_maps = true</code>); fix with <code>--texture-root</code> or <code>search_roots</code>.</td>
+              </tr>
+              <tr>
+                <td><code>textures.ambiguous</code></td>
+                <td>External texture URI matching files in multiple search roots.</td>
+                <td>Warns with chosen path and all competing alternatives.</td>
+              </tr>
+              <tr>
+                <td><code>textures.embedded_uncompressed</code></td>
+                <td>Large embedded PNG/JPG RGBA8 textures inside <code>.glb</code>, reporting VRAM savings as BC7/BC5 KTX2.</td>
+                <td>Warns &gt; <code>16.0</code> MiB (<code>textures.warn_embedded_uncompressed_mb</code>, <code>--warn-embedded-mb</code>; <code>0</code> disables).</td>
+              </tr>
+              <tr>
+                <td><code>orientation.scale</code></td>
+                <td>Bounding-box dimensions in meters and floor/pivot offset (up/front convention is informational).</td>
+                <td>Warns outside <code>0.01</code>&ndash;<code>100.0</code> m; fails on empty/invalid bounds.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="viewer-reference" class="project-section">
+        <h2>Native Viewer Controls &amp; Shortcuts</h2>
+        <p>
+          <strong>Mouse / Trackpad:</strong> Left-drag to orbit &middot;
+          Right-drag, Middle-drag, or <code>Shift</code> + Left-drag to pan
+          &middot; Scroll wheel / pinch to zoom &middot; Drag-and-drop any
+          <code>.glb</code>/<code>.gltf</code> to open a tab, or drop a
+          <code>.png</code>/<code>.jpg</code>/<code>.ktx2</code> texture onto
+          the viewport to hot-attach it to the active model (auto-detecting
+          <code>_albedo</code>, <code>_normal</code>, <code>_orm</code>,
+          <code>_emissive</code>, or <code>_ao</code>).
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Shortcut</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>1</code> &ndash; <code>8</code></td>
+                <td>Switch render channel: <code>1</code> PBR Lit, <code>2</code> Base Color, <code>3</code> Normal, <code>4</code> Metallic, <code>5</code> Roughness, <code>6</code> Emissive, <code>7</code> AO, <code>8</code> UVs.</td>
+              </tr>
+              <tr>
+                <td><code>U</code> / <code>9</code> / <code>0</code></td>
+                <td><code>U</code> Procedural UV Checker &amp; Texel Density &middot; <code>9</code> Clay (matcap-style) &middot; <code>0</code> Backfaces diagnostic.</td>
+              </tr>
+              <tr>
+                <td><code>W</code> / <code>O</code> / <code>G</code> / <code>B</code></td>
+                <td>Toggle overlays: <code>W</code> Wireframe &middot; <code>O</code> Open (red) &amp; non-manifold (amber) edges &middot; <code>G</code> 1m floor grid &amp; XYZ axes &middot; <code>B</code> 3D bounding box &amp; floor projection.</td>
+              </tr>
+              <tr>
+                <td><code>Space</code> / <code>P</code></td>
+                <td><code>Space</code> Toggle smooth turntable spin &middot; <code>P</code> Play / pause GPU-skinned animation clip.</td>
+              </tr>
+              <tr>
+                <td><code>R</code> / <code>I</code></td>
+                <td><code>R</code> Re-frame camera around active model &middot; <code>I</code> Toggle right-hand inspector &amp; validation panel.</td>
+              </tr>
+              <tr>
+                <td><code>[</code> / <code>]</code></td>
+                <td>Cycle to previous / next open asset tab.</td>
+              </tr>
+              <tr>
+                <td><code>Cmd/Ctrl+R</code> &middot; <code>Cmd/Ctrl+W</code></td>
+                <td>Reload active asset from disk &middot; Close active tab.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="mcp-reference" class="project-section">
+        <h2>MCP Server &amp; AI Agent Integration</h2>
+        <p>
+          <strong>meshwatch</strong> speaks Model Context Protocol (JSON-RPC
+          2.0) over both <strong>Streamable HTTP</strong>
+          (<code>http://127.0.0.1:7842/mcp</code>, health check at
+          <code>/health</code>) and <strong>stdio</strong> via
+          <code>meshwatch-cli mcp --headless</code>. Add it to Claude Desktop,
+          Cursor, Codex, or any MCP-compatible coding agent so the AI can
+          visually inspect models, compare packs, and read exact topology &amp;
+          VRAM metrics without opening a window:
+        </p>
+
+        <pre><code>{
+  "mcpServers": {
+    "meshwatch": {
+      "command": "meshwatch-cli",
+      "args": ["mcp", "--headless"]
+    }
+  }
+}</code></pre>
+
+        <h3>Available MCP Tools (11)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tool</th>
+                <th>Key Parameters</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>inspect_contact_sheet</code></td>
+                <td><code>path</code> (req), <code>render_modes</code>, <code>camera_presets</code>, <code>width</code>, <code>height</code>, <code>show_grid</code> (default <code>false</code>), <code>tight_frame</code> (default <code>true</code>), <code>texture_roots</code>, <code>prefer_ktx2</code>, <code>save_path</code></td>
+                <td>One-call visual QA: loads &amp; validates an asset, renders a tightly-framed multi-view labeled PNG contact sheet (default: <code>pbr_lit</code>, <code>normal</code>, <code>roughness</code>, <code>uv_checker</code>), and returns the PNG + metrics + validation report + <code>fix_plan</code>.</td>
+              </tr>
+              <tr>
+                <td><code>diff_assets</code></td>
+                <td><code>old_path</code> (req), <code>new_path</code> (req), <code>preset</code>, <code>texture_roots</code>, <code>prefer_ktx2</code>, <code>top</code></td>
+                <td>Compare two files or asset pack directories and return triangle/vertex/VRAM deltas plus new/fixed failures.</td>
+              </tr>
+              <tr>
+                <td><code>take_screenshot</code></td>
+                <td><code>width</code>, <code>height</code>, <code>include_hud</code>, <code>show_grid</code>, <code>tight_frame</code>, <code>render_modes</code>, <code>camera_presets</code>, <code>save_path</code></td>
+                <td>Capture single-view PNG (up to 3840&times;2160) or up to a 16-tile labeled contact sheet grid (per-tile up to 1920&times;1920; reports clamping via <code>size_note</code>).</td>
+              </tr>
+              <tr>
+                <td><code>load_asset</code></td>
+                <td><code>path</code> (req), <code>frame_camera</code>, <code>texture_roots</code>, <code>prefer_ktx2</code></td>
+                <td>Open or reload a <code>.glb</code>/<code>.gltf</code> in a tab and run validation.</td>
+              </tr>
+              <tr>
+                <td><code>get_state</code></td>
+                <td><em>none</em></td>
+                <td>Return open tabs, active asset metrics, bounding box, topology stats, validation report, camera, and view settings.</td>
+              </tr>
+              <tr>
+                <td><code>attach_texture</code></td>
+                <td><code>path</code> (req), <code>channel</code> (<code>auto</code> | <code>base_color</code> | <code>normal</code> | <code>metallic_roughness</code> | <code>occlusion</code> | <code>emissive</code>), <code>material_index</code></td>
+                <td>Attach or replace an external texture on the active asset tab and refresh rendering &amp; validation.</td>
+              </tr>
+              <tr>
+                <td><code>set_view</code></td>
+                <td><code>render_mode</code>, <code>show_wireframe</code>, <code>show_grid</code>, <code>show_open_edges</code>, <code>show_bounds</code>, <code>show_inspector</code>, <code>lighting_preset</code> (<code>studio</code> | <code>rim</code> | <code>flat</code>), <code>background_preset</code> (<code>dark</code> | <code>gray</code> | <code>light</code>), <code>turntable</code></td>
+                <td>Switch render mode, lighting/backdrop preset, turntable, and diagnostic overlays.</td>
+              </tr>
+              <tr>
+                <td><code>set_camera</code></td>
+                <td><code>preset</code> (<code>front</code> | <code>back</code> | <code>left</code> | <code>right</code> | <code>top</code> | <code>bottom</code> | <code>iso</code>), <code>yaw_deg</code>, <code>pitch_deg</code>, <code>yaw</code>, <code>pitch</code>, <code>distance</code>, <code>target</code>, <code>frame</code></td>
+                <td>Snap to a standard viewpoint, orbit to exact angles/distance, or auto-frame the active model.</td>
+              </tr>
+              <tr>
+                <td><code>set_validation_rules</code></td>
+                <td><code>max_triangles</code>, <code>warn_triangles</code>, <code>max_vertices</code>, <code>warn_vertices</code>, <code>max_materials</code>, <code>max_texture_resolution</code>, <code>require_watertight</code>, <code>max_non_manifold_edges</code>, <code>max_degenerate_triangles</code>, <code>reset_default</code></td>
+                <td>Adjust validation thresholds live and re-validate the active asset immediately.</td>
+              </tr>
+              <tr>
+                <td><code>select_tab</code></td>
+                <td><code>tab_id</code>, <code>index</code>, <code>name</code></td>
+                <td>Switch active tab by ID, 0-based index, or filename substring.</td>
+              </tr>
+              <tr>
+                <td><code>close_tab</code></td>
+                <td><code>tab_id</code>, <code>index</code>, <code>all</code></td>
+                <td>Close a specific tab, the active tab, or all tabs.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <pre><code>// Example: one-call visual QA contact sheet (2 camera angles x 3 channels)
+{
+  "name": "inspect_contact_sheet",
+  "arguments": {
+    "path": "/abs/path/to/character.glb",
+    "prefer_ktx2": true,
+    "camera_presets": ["iso", "back"],
+    "render_modes": ["pbr_lit", "normal", "roughness"],
+    "width": 640,
+    "height": 480,
+    "show_grid": false,
+    "tight_frame": true
+  }
+}</code></pre>
+      </section>
+
+      <section id="license" class="project-section">
         <h2>License &amp; Voluntary Support</h2>
         <div class="license-box">
           <p>
