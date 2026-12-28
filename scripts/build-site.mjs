@@ -670,6 +670,7 @@ const SHARED_BLOG_CSS = `
         --border: #e5e7eb;
         --link: #0d6efd;
         --link-hover: #0a58ca;
+        --sponsor-heart: #bf3989;
         --shadow-md: 0 10px 25px rgba(17, 24, 39, 0.12);
         --header-height: 4rem;
         --pl-c: #6e7781;
@@ -692,6 +693,7 @@ const SHARED_BLOG_CSS = `
           --border: #30363d;
           --link: #58a6ff;
           --link-hover: #79c0ff;
+          --sponsor-heart: #db61a2;
           --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.45);
           --pl-c: #8b949e;
           --pl-k: #ff7b72;
@@ -713,6 +715,7 @@ const SHARED_BLOG_CSS = `
         --border: #30363d;
         --link: #58a6ff;
         --link-hover: #79c0ff;
+        --sponsor-heart: #db61a2;
         --shadow-md: 0 10px 25px rgba(0, 0, 0, 0.45);
         --pl-c: #8b949e;
         --pl-k: #ff7b72;
@@ -873,6 +876,43 @@ const SHARED_BLOG_CSS = `
         background-color: var(--bg-subtle);
       }
 
+      .nav-sponsor {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0.2rem 0;
+        padding: 0.35rem 0.7rem;
+        border: 1px solid var(--border);
+        border-radius: 0.375rem;
+        background-color: var(--bg-subtle);
+        color: var(--text);
+        font-size: 0.9rem;
+        font-weight: 500;
+        line-height: 1.3;
+        text-decoration: none;
+        transition:
+          border-color 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      .nav-sponsor:hover,
+      .nav-sponsor:focus-visible {
+        color: var(--text);
+        border-color: var(--sponsor-heart);
+        text-decoration: none;
+      }
+
+      .nav-sponsor .icon-heart {
+        width: 0.95rem;
+        height: 0.95rem;
+        color: var(--sponsor-heart);
+        transition: transform 0.15s ease;
+      }
+
+      .nav-sponsor:hover .icon-heart {
+        transform: scale(1.12);
+      }
+
       .nav-dropdown {
         position: relative;
       }
@@ -939,6 +979,10 @@ const SHARED_BLOG_CSS = `
           flex-direction: row;
           align-items: center;
           gap: 0.25rem;
+        }
+
+        .nav-sponsor {
+          margin: 0 0 0 0.25rem;
         }
 
         .dropdown-menu {
@@ -1924,6 +1968,14 @@ ${projectItems}
             <li><a class="nav-link" href="/#about">About</a></li>
             <li><a class="nav-link" href="${CV_PAGE_PATH}">CV</a></li>
             <li>
+              <a class="nav-sponsor" href="https://github.com/sponsors/SVilgelm">
+                <svg class="icon icon-heart" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z" />
+                </svg>
+                Sponsor
+              </a>
+            </li>
+            <li>
               <button class="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
                 <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12.3 4.9c.4-.2.6-.7.5-1.1s-.6-.8-1.1-.8c-4.9.1-8.7 4.1-8.7 9 0 5 4 9 9 9 3.8 0 7.1-2.4 8.4-5.9.2-.4 0-.9-.4-1.2-.4-.3-.9-.2-1.2.1-1 .9-2.3 1.4-3.7 1.4-3.1 0-5.7-2.5-5.7-5.7 0-1.9 1.1-3.8 2.9-4.8z" />
@@ -2037,7 +2089,7 @@ ${header}
           <div>
             <h1 class="page-title">meshwatch</h1>
             <div class="project-badges">
-              <span class="project-badge">v0.5.0</span>
+              <span class="project-badge">v0.6.0</span>
               <span class="project-badge">Rust &amp; wgpu (Metal / WebGPU / WebGL2)</span>
               <span class="project-badge">Native KTX2 (BC7/BC5)</span>
               <span class="project-badge">macOS .app &amp; Linux CLI</span>
@@ -2186,14 +2238,16 @@ ${header}
             </p>
           </div>
           <div class="feature-card">
-            <h3>Parallel Batch CLI, Diffs, Summaries &amp; Fix Plans</h3>
+            <h3>Parallel Batch CLI, Content-Hash Diffs &amp; Fix Plans</h3>
             <p>
               Multi-threaded <code>rayon</code> batch folder checks
-              (<code>meshwatch-cli check -r assets/ --summary</code>) grouping
-              failures &amp; warnings by rule with peak metrics,
-              <strong>pack/file diffing</strong> (<code>meshwatch-cli diff</code>
-              with triangle/VRAM deltas and new/fixed failures), actionable
-              <code>--fix-plan</code> hints, and parallel export to
+              (<code>meshwatch-cli check -r assets/ --summary --fix-plan</code>)
+              grouping failures &amp; warnings by rule with peak metrics and
+              per-rule remediation hints, <strong>content-hash pack/file diffing</strong>
+              (<code>meshwatch-cli diff</code> hashing primary files, external
+              <code>.bin</code> buffers, and external textures alongside
+              triangle/VRAM deltas, <code>--fail-on-regression</code>, and
+              <code>--fail-on-removed</code>), and parallel export to
               <code>.glb</code>, <code>.obj</code>, <code>.stl</code>, and
               <code>.ply</code>.
             </p>
@@ -2320,8 +2374,8 @@ meshwatch --prefer-ktx2 character.glb character_lod1.glb
 # Fast parallel batch summary grouped by rule + peak metrics (supports --preset .meshwatch.toml with [[overrides]])
 meshwatch-cli check -r /path/to/pack --preset .meshwatch.toml --summary --top 5
 
-# Compare two asset packs or files (triangle/VRAM deltas + new/fixed failures)
-meshwatch-cli diff old_pack/ new_pack/ --preset .meshwatch.toml --prefer-ktx2 --summary --fail-on-regression
+# Compare two asset packs or files (content hashes, triangle/VRAM deltas, new/fixed failures, removed models)
+meshwatch-cli diff old_pack/ new_pack/ --preset .meshwatch.toml --prefer-ktx2 --summary --fail-on-regression --fail-on-removed
 
 # Single-file check with explicit caps + actionable KTX2/Blender fix plan
 meshwatch-cli check asset.glb --budget 12000 --max-vertices 16000 --fix-plan
@@ -2537,7 +2591,7 @@ meshwatch --no-mcp prop.glb</code></pre>
                 <tr>
                   <td><code>--fix-plan</code></td>
                   <td><code>false</code></td>
-                  <td>Include actionable remediation steps (ready-to-run <code>toktx</code> BC7/BC5 commands, Blender weld/decimate/cleanup hints) for every warning or failure.</td>
+                  <td>Include actionable remediation steps (native BC7/BC5 <code>toktx</code> + <code>ktx transcode</code> commands, Blender weld/decimate/cleanup hints) in single-file, <code>--summary</code>, batch table, and <code>--json</code> outputs.</td>
                 </tr>
                 <tr>
                   <td><code>--top &lt;N&gt;</code></td>
@@ -2574,9 +2628,11 @@ meshwatch-cli check -r assets/ --json | jq -r '.results[] | select(.report.overa
           <h3><code>meshwatch-cli diff [OPTIONS] &lt;OLD&gt; &lt;NEW&gt;</code></h3>
           <p>
             Compares two <code>.glb</code>/<code>.gltf</code> files or two asset
-            pack directories to report added/removed/changed models, triangle,
-            vertex, and VRAM deltas, and newly introduced or fixed validation
-            failures &amp; warnings.
+            pack directories using SHA-256 content digests (across the primary
+            file, external <code>.bin</code> buffers, and resolved external
+            textures) plus geometry/VRAM metrics to report added, removed,
+            metric-modified, and content-only changed models along with newly
+            introduced or fixed validation failures &amp; warnings.
           </p>
           <div class="table-wrap">
             <table>
@@ -2634,9 +2690,14 @@ meshwatch-cli check -r assets/ --json | jq -r '.results[] | select(.report.overa
                   <td>Exit with code <code>1</code> if any new validation failures were introduced in <code>&lt;NEW&gt;</code>.</td>
                 </tr>
                 <tr>
+                  <td><code>--fail-on-removed</code></td>
+                  <td><code>false</code></td>
+                  <td>Exit with code <code>1</code> if any models present in <code>&lt;OLD&gt;</code> are missing from <code>&lt;NEW&gt;</code>.</td>
+                </tr>
+                <tr>
                   <td><code>--json</code></td>
                   <td><code>false</code></td>
-                  <td>Emit machine-readable JSON diff report.</td>
+                  <td>Emit machine-readable JSON diff report (including <code>content_changed_count</code>, <code>content_changed</code>, and per-model <code>"content_changed"</code> status).</td>
                 </tr>
               </tbody>
             </table>
@@ -2644,10 +2705,10 @@ meshwatch-cli check -r assets/ --json | jq -r '.results[] | select(.report.overa
           <pre><code># Compare a re-exported model before committing
 meshwatch-cli diff hero_v1.glb hero_v2.glb
 
-# Gate an asset pack update in CI — fail if any new validation failures appear
+# Gate an asset pack update in CI — fail if any new validation failures appear or models were removed
 meshwatch-cli diff packs/v1/ packs/v2/ \
   --config .meshwatch.toml --prefer-ktx2 \
-  --summary --top 10 --fail-on-regression
+  --summary --top 10 --fail-on-regression --fail-on-removed
 
 # Export structured diff metrics for a PR comment bot
 meshwatch-cli diff packs/v1/ packs/v2/ --prefer-ktx2 --json &gt; pack-diff.json</code></pre>
@@ -2793,7 +2854,12 @@ meshwatch-cli convert prop.glb prop.obj</code></pre>
                 <tr>
                   <td><code>--headless</code></td>
                   <td><code>false</code></td>
-                  <td>Auto-launch <code>meshwatch --headless</code> (windowless offscreen GPU rendering) when starting on demand. Also enabled by <code>MESHWATCH_HEADLESS=1</code>.</td>
+                  <td>Auto-launch <code>meshwatch --headless</code> (windowless offscreen GPU rendering) when starting on demand; automatically stops and reaps the auto-launched headless process when stdin closes. Also enabled by <code>MESHWATCH_HEADLESS=1</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>--exit-with-client</code></td>
+                  <td><code>false</code></td>
+                  <td>Terminate the <code>meshwatch</code> process auto-launched by this bridge when stdin closes (always on in <code>--headless</code> mode; pre-existing servers are never killed).</td>
                 </tr>
               </tbody>
             </table>
@@ -2842,7 +2908,7 @@ meshwatch-cli mcp --port 7890</code></pre>
                 </tr>
                 <tr>
                   <td>Exit <code>1</code></td>
-                  <td>One or more validation rules failed, any warning occurred under <code>--strict</code>, or <code>diff --fail-on-regression</code> detected newly introduced failures.</td>
+                  <td>One or more validation rules failed, any warning occurred under <code>--strict</code>, or <code>diff</code> triggered <code>--fail-on-regression</code> / <code>--fail-on-removed</code>.</td>
                 </tr>
                 <tr>
                   <td>Exit <code>2</code></td>
@@ -3114,23 +3180,23 @@ textures = { max_resolution = 4096, search_roots = ["assets/hd"] }</code></pre>
             <tbody>
               <tr>
                 <td><code>inspect_contact_sheet</code></td>
-                <td><code>path</code> (req), <code>render_modes</code>, <code>camera_presets</code>, <code>width</code>, <code>height</code>, <code>show_grid</code> (default <code>false</code>), <code>tight_frame</code> (default <code>true</code>), <code>texture_roots</code>, <code>prefer_ktx2</code>, <code>save_path</code></td>
-                <td>One-call visual QA: loads &amp; validates an asset, renders a tightly-framed multi-view labeled PNG contact sheet (default: <code>pbr_lit</code>, <code>normal</code>, <code>roughness</code>, <code>uv_checker</code>), and returns the PNG + metrics + validation report + <code>fix_plan</code>.</td>
+                <td><code>path</code> (req), <code>preset</code>, <code>render_modes</code>, <code>camera_presets</code>, <code>width</code>, <code>height</code>, <code>show_grid</code> (default <code>false</code>), <code>show_open_edges</code> (auto-off when <code>require_watertight = false</code>), <code>tight_frame</code> (default <code>true</code>), <code>texture_roots</code>, <code>prefer_ktx2</code>, <code>save_path</code></td>
+                <td>One-call visual QA: loads &amp; validates an asset (supporting external <code>.meshwatch.toml</code> presets with <code>[[overrides]]</code>), renders a tightly-framed multi-view labeled PNG contact sheet (default: <code>pbr_lit</code>, <code>normal</code>, <code>roughness</code>, <code>uv_checker</code>), and returns the PNG + metrics + validation report + <code>fix_plan</code>.</td>
               </tr>
               <tr>
                 <td><code>diff_assets</code></td>
                 <td><code>old_path</code> (req), <code>new_path</code> (req), <code>preset</code>, <code>texture_roots</code>, <code>prefer_ktx2</code>, <code>top</code></td>
-                <td>Compare two files or asset pack directories and return triangle/vertex/VRAM deltas plus new/fixed failures.</td>
+                <td>Compare two files or asset pack directories and return content-hash changes, triangle/vertex/VRAM deltas, plus new/fixed failures.</td>
               </tr>
               <tr>
                 <td><code>take_screenshot</code></td>
-                <td><code>width</code>, <code>height</code>, <code>include_hud</code>, <code>show_grid</code>, <code>tight_frame</code>, <code>render_modes</code>, <code>camera_presets</code>, <code>save_path</code></td>
-                <td>Capture single-view PNG (up to 3840&times;2160) or up to a 16-tile labeled contact sheet grid (per-tile up to 1920&times;1920; reports clamping via <code>size_note</code>).</td>
+                <td><code>width</code>, <code>height</code>, <code>include_hud</code>, <code>show_grid</code>, <code>show_open_edges</code>, <code>tight_frame</code>, <code>render_modes</code>, <code>camera_presets</code>, <code>save_path</code></td>
+                <td>Capture single-view PNG (up to 3840&times;2160) or up to a 16-tile labeled contact sheet grid (per-tile up to 1920&times;1920; reports clamping via <code>size_note</code>; auto-hides open edges when <code>require_watertight = false</code>).</td>
               </tr>
               <tr>
                 <td><code>load_asset</code></td>
-                <td><code>path</code> (req), <code>frame_camera</code>, <code>texture_roots</code>, <code>prefer_ktx2</code></td>
-                <td>Open or reload a <code>.glb</code>/<code>.gltf</code> in a tab and run validation.</td>
+                <td><code>path</code> (req), <code>frame_camera</code>, <code>preset</code>, <code>texture_roots</code>, <code>prefer_ktx2</code></td>
+                <td>Open or reload a <code>.glb</code>/<code>.gltf</code> in a tab and run validation (supporting explicit <code>.meshwatch.toml</code> presets with <code>[[overrides]]</code>).</td>
               </tr>
               <tr>
                 <td><code>get_state</code></td>
@@ -3171,17 +3237,19 @@ textures = { max_resolution = 4096, search_roots = ["assets/hd"] }</code></pre>
           </table>
         </div>
 
-        <pre><code>// Example: one-call visual QA contact sheet (2 camera angles x 3 channels)
+        <pre><code>// Example: one-call visual QA contact sheet (2 camera angles x 3 channels) with external preset
 {
   "name": "inspect_contact_sheet",
   "arguments": {
     "path": "/abs/path/to/character.glb",
+    "preset": "/abs/path/to/.meshwatch.toml",
     "prefer_ktx2": true,
     "camera_presets": ["iso", "back"],
     "render_modes": ["pbr_lit", "normal", "roughness"],
     "width": 640,
     "height": 480,
     "show_grid": false,
+    "show_open_edges": false,
     "tight_frame": true
   }
 }</code></pre>

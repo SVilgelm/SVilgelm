@@ -303,7 +303,12 @@ test("renderMeshwatchPageHtml renders product page with screenshots, install ste
   assert.match(html, /--fix-plan/);
   assert.match(html, /--summary/);
   assert.match(html, /--prefer-ktx2/);
+  assert.match(html, /v0\.6\.0/);
   assert.match(html, /--fail-on-regression/);
+  assert.match(html, /--fail-on-removed/);
+  assert.match(html, /--exit-with-client/);
+  assert.match(html, /show_open_edges/);
+  assert.match(html, /content_changed/);
   assert.match(html, /meshwatch-cli diff/);
   assert.match(html, /meshwatch-cli inspect/);
   assert.match(html, /meshwatch-cli convert/);
@@ -316,6 +321,7 @@ test("renderMeshwatchPageHtml renders product page with screenshots, install ste
   assert.match(html, /https:\/\/meshwatch\.vilgelm\.com\//);
   assert.match(html, /class="nav-toggle"/);
   assert.match(html, /id="nav-menu"/);
+  assert.match(html, /class="nav-sponsor" href="https:\/\/github\.com\/sponsors\/SVilgelm"/);
   assert.match(html, /class="nav-dropdown"/);
   assert.match(html, /href="\/projects\/meshwatch\/" aria-current="page">meshwatch<\/a>/);
 });
@@ -531,6 +537,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       /<footer class="articles-footer">[\s\S]*href="\/blog\/"[\s\S]*>All Articles<\/a>/,
     );
     assert.match(builtIndex, /href="\/projects\/meshwatch\/"/);
+    assert.match(builtIndex, /class="nav-sponsor"[\s\S]*href="https:\/\/github\.com\/sponsors\/SVilgelm"/);
     assert.doesNotMatch(builtIndex, /Public Keys/);
     assert.match(builtIndex, /<dt>Keys<\/dt>/);
     assert.match(builtIndex, /href="\/age\.txt"/);
