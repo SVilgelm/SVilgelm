@@ -293,6 +293,10 @@ test("renderMeshwatchPageHtml renders product page with screenshots, install ste
   assert.match(html, /GPU Vertex Skinning/);
   assert.match(html, /Native KTX2 \(BC7\/BC5\)/);
   assert.match(html, /--max-vertices/);
+  assert.match(html, /--summary/);
+  assert.match(html, /--prefer-ktx2/);
+  assert.match(html, /launch-meshwatch-demo/);
+  assert.match(html, /https:\/\/meshwatch\.vilgelm\.com\//);
   assert.match(html, /class="nav-toggle"/);
   assert.match(html, /id="nav-menu"/);
   assert.match(html, /class="nav-dropdown"/);

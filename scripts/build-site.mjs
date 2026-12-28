@@ -1664,6 +1664,76 @@ const PROJECT_PAGE_CSS = `
         font-size: 0.85rem;
         cursor: pointer;
       }
+
+      .demo-embed-shell {
+        margin-top: 0.85rem;
+        border-radius: 0.65rem;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        background: #0e1015;
+      }
+
+      .demo-launcher {
+        position: relative;
+        min-height: 360px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2.25rem 1.5rem;
+        background:
+          radial-gradient(circle at 50% 35%, rgba(56, 139, 253, 0.16), transparent 62%),
+          linear-gradient(180deg, rgba(14, 17, 23, 0.92), rgba(11, 14, 20, 0.98));
+        color: #e6edf3;
+      }
+
+      .demo-launcher h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.2rem;
+        color: #ffffff;
+      }
+
+      .demo-launcher p {
+        margin: 0 0 1.25rem;
+        max-width: 560px;
+        font-size: 0.94rem;
+        line-height: 1.55;
+        color: #9da7b3;
+      }
+
+      .demo-launcher-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        justify-content: center;
+      }
+
+      .demo-launcher-note {
+        margin-top: 1rem;
+        font-size: 0.8rem;
+        color: #7d8590;
+      }
+
+      .demo-iframe-wrap {
+        position: relative;
+        width: 100%;
+        height: 660px;
+        background: #0e1015;
+      }
+
+      .demo-iframe-wrap iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+
+      @media (max-width: 720px) {
+        .demo-iframe-wrap {
+          height: 760px;
+        }
+      }
 `;
 
 function renderSharedChrome({ isBlogIndex = false, activeProject = null } = {}) {
@@ -1818,8 +1888,8 @@ ${header}
           <div>
             <h1 class="page-title">meshwatch</h1>
             <div class="project-badges">
-              <span class="project-badge">v0.3.0</span>
-              <span class="project-badge">Rust &amp; wgpu (Metal)</span>
+              <span class="project-badge">v0.4.0</span>
+              <span class="project-badge">Rust &amp; wgpu (Metal / WebGPU / WebGL2)</span>
               <span class="project-badge">Native KTX2 (BC7/BC5)</span>
               <span class="project-badge">macOS .app &amp; Linux CLI</span>
               <span class="project-badge">Zero Telemetry</span>
@@ -1839,7 +1909,8 @@ ${header}
         </p>
 
         <div class="project-actions">
-          <a class="btn btn-primary" href="#install">Install via Homebrew</a>
+          <a class="btn btn-primary" href="#demo">Try Live Web Demo</a>
+          <a class="btn" href="#install">Install via Homebrew</a>
           <a class="btn" href="https://github.com/sv-tools/meshwatch/releases">Download macOS .app</a>
           <a class="btn" href="https://github.com/sv-tools/meshwatch">GitHub Repository</a>
           <a class="btn" href="https://github.com/sponsors/SVilgelm?frequency=one-time">Support ($10)</a>
@@ -1868,6 +1939,42 @@ ${header}
         </figure>
       </section>
 
+      <section id="demo" class="project-section">
+        <h2>Interactive Browser Demo (WebAssembly)</h2>
+        <p>
+          Try the real Rust <code>mw-core</code> + <code>wgpu</code> engine
+          directly in your browser (WebGPU with automatic WebGL2 fallback).
+          Switch PBR channels, inspect open-edge overlays, tweak validation
+          budgets live, or drag-and-drop your own <code>.glb</code> files —
+          everything runs 100% locally in WebAssembly with zero uploads.
+        </p>
+        <div class="demo-embed-shell" id="meshwatch-demo-shell">
+          <div class="demo-launcher">
+            <h3>Launch Interactive 3D Inspector</h3>
+            <p>
+              Pre-loaded with a watertight PBR Calibrator, a valid textured cube,
+              and an open-edge failure fixture — or drop any local
+              <code>.glb</code> model to inspect and validate immediately.
+            </p>
+            <div class="demo-launcher-actions">
+              <button
+                class="btn btn-primary"
+                type="button"
+                id="launch-meshwatch-demo"
+              >
+                Launch Interactive Demo (~1 MB WASM)
+              </button>
+              <a class="btn" href="https://meshwatch.vilgelm.com/" target="_blank" rel="noopener">
+                Open Fullscreen Demo &nearr;
+              </a>
+            </div>
+            <div class="demo-launcher-note">
+              Runs locally via WebGPU (automatic WebGL2 fallback) &middot; No data leaves your browser
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="project-section">
         <h2>Key Capabilities</h2>
         <div class="feature-grid">
@@ -1876,7 +1983,8 @@ ${header}
             <p>
               Async background loading with native GPU <strong>KTX2</strong>
               (BC7 / BC5 normal Z-reconstruction / BC4 / BC3 / BC1) support,
-              configurable <code>search_roots</code>, live file-watching
+              optional <code>prefer_ktx2</code> compressed VRAM accounting,
+              ambiguous texture root warnings, live file-watching
               <strong>Auto-reload</strong>, and a native macOS <code>.app</code>
               bundle with Finder <code>.glb</code>/<code>.gltf</code> association.
             </p>
@@ -1891,13 +1999,15 @@ ${header}
             </p>
           </div>
           <div class="feature-card">
-            <h3>Strict <code>.meshwatch.toml</code> &amp; Deep Validation</h3>
+            <h3>Strict <code>.meshwatch.toml</code> &amp; External Packs</h3>
             <p>
-              Auto-discovers root <code>.meshwatch.toml</code> with glob
-              <code>[[overrides]]</code> and unknown-key checking — validating
-              triangle &amp; <strong>vertex budgets</strong>, open-edge severity,
-              <strong>non-manifold</strong> &amp; <strong>degenerate triangle</strong>
-              caps, material slots, PBR maps, texture limits, VRAM, and floor/pivot.
+              Auto-discovers root <code>.meshwatch.toml</code> or loads it
+              explicitly via <code>--preset</code> / <code>--config</code>
+              (including <code>[[overrides]]</code> globs for out-of-repo packs)
+              — validating triangle &amp; <strong>vertex budgets</strong>,
+              open-edge severity, <strong>non-manifold</strong> &amp;
+              <strong>degenerate triangle</strong> caps, material slots, PBR
+              maps, texture limits, VRAM, and floor/pivot.
             </p>
           </div>
           <div class="feature-card">
@@ -1912,14 +2022,14 @@ ${header}
             </p>
           </div>
           <div class="feature-card">
-            <h3>Parallel Batch CLI &amp; Format Export</h3>
+            <h3>Parallel Batch CLI, Summaries &amp; Peaks</h3>
             <p>
               Multi-threaded <code>rayon</code> batch folder checks
-              (<code>meshwatch-cli check -r assets/ --json</code>) with unified
-              JSON output, fast PNG/KTX2 header inspection (~2,000 assets/sec),
-              and parallel export to self-contained <code>.glb</code>,
-              <code>.obj</code> + <code>.mtl</code>, binary <code>.stl</code>,
-              and <code>.ply</code>.
+              (<code>meshwatch-cli check -r assets/ --summary</code>) grouping
+              failures &amp; warnings by rule with worst offenders and peak
+              metrics across hundreds of models (~2,000 assets/sec), unified
+              JSON output, and parallel export to <code>.glb</code>,
+              <code>.obj</code>, <code>.stl</code>, and <code>.ply</code>.
             </p>
           </div>
           <div class="feature-card">
@@ -1931,12 +2041,13 @@ ${header}
             </p>
           </div>
           <div class="feature-card">
-            <h3>Built-in MCP Server for AI Agents</h3>
+            <h3>Built-in MCP Server &amp; Multi-View Sheets</h3>
             <p>
               Exposes Streamable HTTP (<code>127.0.0.1:7842/mcp</code>) and a
               stdio bridge (<code>meshwatch-cli mcp</code>) so AI agents can
-              load assets, switch render/lighting presets, orbit cameras,
-              inspect validation reports, and capture live PNG screenshots.
+              load assets, orbit cameras, inspect validation reports, and
+              capture labeled <strong>multi-view contact sheets</strong>
+              (multiple render modes &amp; camera angles in one PNG call).
             </p>
           </div>
           <div class="feature-card">
@@ -2036,14 +2147,14 @@ ${header}
         <pre><code>brew install sv-tools/apps/meshwatch</code></pre>
 
         <p>Launch the viewer or validate entire asset folders in CI:</p>
-        <pre><code># Open models in tabs (resolves KTX2/PNG textures via .meshwatch.toml or --texture-root)
-meshwatch --texture-root assets/hd character.glb character_lod1.glb
+        <pre><code># Open models in tabs (preferring sibling .ktx2 textures when present)
+meshwatch --prefer-ktx2 character.glb character_lod1.glb
 
-# Fast parallel batch validation (unified JSON output for 1 or N files)
-meshwatch-cli check -r assets/ --strict --json
+# Fast parallel batch summary grouped by rule + peak metrics (supports --preset .meshwatch.toml with [[overrides]])
+meshwatch-cli check -r /path/to/pack --preset .meshwatch.toml --summary --top 5
 
 # Single-file or folder check with explicit triangle, vertex &amp; topology caps
-meshwatch-cli check asset.glb --budget 12000 --max-vertices 16000 --max-non-manifold-edges 0 --max-degenerate-triangles 40
+meshwatch-cli check asset.glb --budget 12000 --max-vertices 16000 --max-non-manifold-edges 0 --max-degenerate-triangles 40 --prefer-ktx2 --json
 
 # Convert / repack into self-contained .glb or .obj / .stl / .ply
 meshwatch-cli convert model.gltf model_packed.glb</code></pre>
@@ -2106,6 +2217,15 @@ ${footer}${THEME_TOGGLE_SCRIPT}
         closeBtn?.addEventListener("click", () => dialog.close());
         dialog.addEventListener("click", (event) => {
           if (event.target === dialog) dialog.close();
+        });
+      })();
+      (() => {
+        const btn = document.getElementById("launch-meshwatch-demo");
+        const shell = document.getElementById("meshwatch-demo-shell");
+        if (!btn || !shell) return;
+        btn.addEventListener("click", () => {
+          shell.innerHTML =
+            '<div class="demo-iframe-wrap"><iframe src="https://meshwatch.vilgelm.com/?embed=1" title="meshwatch interactive WebAssembly 3D inspector" allow="fullscreen"></iframe></div>';
         });
       })();
     </script>${VIEW_COUNTER_SCRIPT}
