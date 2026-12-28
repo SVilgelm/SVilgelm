@@ -2260,7 +2260,7 @@ ${header}
           <div>
             ${brandHeading}
             <div class="project-badges">
-              <span class="project-badge">v0.6.0</span>
+              <span class="project-badge">v0.6.1</span>
               <span class="project-badge">Rust &amp; wgpu (Metal / WebGPU / WebGL2)</span>
               <span class="project-badge">Native KTX2 (BC7/BC5)</span>
               <span class="project-badge">macOS .app &amp; Linux CLI</span>
@@ -2820,11 +2820,12 @@ meshwatch-cli check -r assets/ --json | jq -r '.results[] | select(.report.overa
           <h3><code>meshwatch-cli diff [OPTIONS] &lt;OLD&gt; &lt;NEW&gt;</code></h3>
           <p>
             Compares two <code>.glb</code>/<code>.gltf</code> files or two asset
-            pack directories using SHA-256 content digests (across the primary
-            file, external <code>.bin</code> buffers, and resolved external
-            textures) plus geometry/VRAM metrics to report added, removed,
-            metric-modified, and content-only changed models along with newly
-            introduced or fixed validation failures &amp; warnings.
+            pack directories using lazy size-checked <code>BLAKE3</code> content
+            digests (across the primary file, external <code>.bin</code>
+            buffers, and resolved external textures) plus geometry/VRAM metrics
+            to report added, removed, metric-modified, and content-only changed
+            models along with newly introduced or fixed validation failures
+            &amp; warnings.
           </p>
           <div class="table-wrap">
             <table>
