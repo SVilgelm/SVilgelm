@@ -1653,6 +1653,7 @@ ${projectItems}
         <a href="/projects/meshwatch/">meshwatch</a>
         <a href="/feed.xml">RSS</a>
         <a href="https://github.com/SVilgelm">GitHub</a>
+        <a href="https://github.com/sponsors/SVilgelm">Sponsor</a>
         <a href="https://x.com/svilgelm">X</a>
         <a rel="me" href="https://mastodon.social/@sergey_vilgelm">Mastodon</a>
       </div>

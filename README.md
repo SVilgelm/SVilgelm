@@ -28,3 +28,4 @@ Any questions? Please feel free to contact me:
 - Email: sergey@vilgelm.com
 - Open Source Projects: https://github.com/sv-tools
 - Garmin Apps: https://github.com/sv-garmin
+- GitHub Sponsors: https://github.com/sponsors/SVilgelm
