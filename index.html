@@ -423,12 +423,22 @@
       }
 
       .dropdown-item {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
         padding: 0.45rem 0.75rem;
         border-radius: 0.35rem;
         color: var(--text);
         text-decoration: none;
         font-size: 0.95rem;
+      }
+
+      .dropdown-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 0.25rem;
+        flex-shrink: 0;
+        object-fit: contain;
       }
 
       .dropdown-item:hover,
@@ -1003,6 +1013,13 @@
                       href="/projects/meshwatch/"
                       data-tooltip="Native Rust/wgpu .glb asset inspector"
                     >
+                      <img
+                        class="dropdown-icon"
+                        src="/assets/projects/meshwatch/icon.png"
+                        alt=""
+                        width="20"
+                        height="20"
+                      />
                       meshwatch
                     </a>
                   </li>

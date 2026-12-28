@@ -42,6 +42,7 @@ const PROJECT_PAGES = [
     name: "meshwatch",
     path: "/projects/meshwatch/",
     shortPath: "/meshwatch/",
+    icon: "/assets/projects/meshwatch/icon.png",
   },
 ];
 
@@ -948,12 +949,22 @@ const SHARED_BLOG_CSS = `
       }
 
       .dropdown-item {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
         padding: 0.45rem 0.75rem;
         border-radius: 0.35rem;
         color: var(--text);
         text-decoration: none;
         font-size: 0.95rem;
+      }
+
+      .dropdown-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: 0.25rem;
+        flex-shrink: 0;
+        object-fit: contain;
       }
 
       .dropdown-item:hover,
@@ -1930,10 +1941,12 @@ const PROJECT_PAGE_CSS = `
 `;
 
 function renderSharedChrome({ isBlogIndex = false, activeProject = null } = {}) {
-  const projectItems = PROJECT_PAGES.map(
-    (project) =>
-      `                  <li><a class="dropdown-item" href="${escapeHtml(project.path)}"${activeProject === project.slug ? ' aria-current="page"' : ""}>${escapeHtml(project.name)}</a></li>`,
-  ).join("\n");
+  const projectItems = PROJECT_PAGES.map((project) => {
+    const iconHtml = project.icon
+      ? `<img class="dropdown-icon" src="${escapeHtml(project.icon)}" alt="" width="20" height="20" />`
+      : "";
+    return `                  <li><a class="dropdown-item" href="${escapeHtml(project.path)}"${activeProject === project.slug ? ' aria-current="page"' : ""}>${iconHtml}${escapeHtml(project.name)}</a></li>`;
+  }).join("\n");
 
   const header = `    <header class="site-header">
       <nav class="navbar container" aria-label="Primary">

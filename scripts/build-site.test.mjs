@@ -323,7 +323,10 @@ test("renderMeshwatchPageHtml renders product page with screenshots, install ste
   assert.match(html, /id="nav-menu"/);
   assert.match(html, /class="nav-sponsor" href="https:\/\/github\.com\/sponsors\/SVilgelm"/);
   assert.match(html, /class="nav-dropdown"/);
-  assert.match(html, /href="\/projects\/meshwatch\/" aria-current="page">meshwatch<\/a>/);
+  assert.match(
+    html,
+    /href="\/projects\/meshwatch\/" aria-current="page"><img class="dropdown-icon" src="\/assets\/projects\/meshwatch\/icon\.png" alt="" width="20" height="20" \/>meshwatch<\/a>/,
+  );
 });
 
 test("renderCvRedirectHtml tracks /cv view and redirects to /SergeyVilgelmCV.pdf", () => {
@@ -537,6 +540,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       /<footer class="articles-footer">[\s\S]*href="\/blog\/"[\s\S]*>All Articles<\/a>/,
     );
     assert.match(builtIndex, /href="\/projects\/meshwatch\/"/);
+    assert.match(builtIndex, /class="dropdown-icon"[\s\S]*src="\/assets\/projects\/meshwatch\/icon\.png"/);
     assert.match(builtIndex, /class="nav-sponsor"[\s\S]*href="https:\/\/github\.com\/sponsors\/SVilgelm"/);
     assert.doesNotMatch(builtIndex, /Public Keys/);
     assert.match(builtIndex, /<dt>Keys<\/dt>/);
