@@ -46,6 +46,49 @@ const PROJECT_PAGES = [
   },
 ];
 
+export const MESHWATCH_TABS = [
+  {
+    id: "overview",
+    label: "Overview",
+    path: "/projects/meshwatch/",
+    title: "meshwatch — Native Rust/wgpu .glb Asset Inspector",
+    description:
+      "Fast, local-first, zero-telemetry .glb/.gltf 3D asset inspector and validator built in Rust with native wgpu (Metal on macOS) and egui.",
+  },
+  {
+    id: "cli",
+    label: "CLI",
+    path: "/projects/meshwatch/cli/",
+    title: "CLI Reference — meshwatch",
+    description:
+      "Complete CLI reference for meshwatch and meshwatch-cli: check, diff, inspect, convert, mcp, about, environment variables, and exit codes.",
+  },
+  {
+    id: "config",
+    label: "Config & Rules",
+    path: "/projects/meshwatch/config/",
+    title: ".meshwatch.toml & Validation Rules — meshwatch",
+    description:
+      "Complete .meshwatch.toml configuration schema, [[overrides]] globs, and built-in game-asset validation rules for meshwatch.",
+  },
+  {
+    id: "viewer",
+    label: "Viewer",
+    path: "/projects/meshwatch/viewer/",
+    title: "Native Viewer Controls & Shortcuts — meshwatch",
+    description:
+      "Keyboard shortcuts, mouse/trackpad controls, render modes, overlays, and hot-attach texture workflows in the meshwatch native viewer.",
+  },
+  {
+    id: "mcp",
+    label: "MCP",
+    path: "/projects/meshwatch/mcp/",
+    title: "MCP Server & AI Agent Integration — meshwatch",
+    description:
+      "Model Context Protocol (Streamable HTTP & stdio) setup and full tool reference for connecting AI coding agents to meshwatch.",
+  },
+];
+
 const BLOG_START_MARKER = "<!-- BLOG:START -->";
 const BLOG_END_MARKER = "<!-- BLOG:END -->";
 const PROJECTS_START_MARKER = "<!-- PROJECTS:START -->";
@@ -1473,8 +1516,96 @@ const PROJECT_PAGE_CSS = `
         flex-shrink: 0;
       }
 
-      .project-title-row .page-title {
+      .project-title-row .page-title,
+      .project-title-row .project-brand-title {
         margin: 0;
+        font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+        font-weight: 750;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+
+      .project-brand-title a {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .project-brand-title a:hover {
+        color: var(--link);
+      }
+
+      .project-tabs {
+        position: sticky;
+        top: var(--header-height);
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 1.25rem -1.25rem 2rem;
+        padding-inline: 1.25rem;
+        background-color: var(--bg-header);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .project-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .project-tab {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.65rem 0.9rem;
+        border-bottom: 2px solid transparent;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          color 0.12s ease,
+          border-color 0.12s ease;
+      }
+
+      .project-tab:hover {
+        color: var(--text);
+        border-bottom-color: var(--border);
+        text-decoration: none;
+      }
+
+      .project-tab[aria-current="page"] {
+        color: var(--text);
+        font-weight: 600;
+        border-bottom-color: var(--link);
+      }
+
+      .docs-pager {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 3rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.94rem;
+      }
+
+      .docs-pager a {
+        font-weight: 500;
+        text-decoration: none;
+      }
+
+      .docs-pager a:hover {
+        text-decoration: underline;
+      }
+
+      .docs-pager-next {
+        margin-left: auto;
       }
 
       .project-badges {
@@ -1578,9 +1709,23 @@ const PROJECT_PAGE_CSS = `
         margin-top: 2.5rem;
       }
 
+      .project-section.doc-lead-section {
+        margin-top: 0;
+      }
+
+      .project-section h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.45rem, 2.6vw, 1.85rem);
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid var(--border);
+      }
+
       .project-section[id],
       .doc-subsection[id] {
-        scroll-margin-top: calc(var(--header-height) + 1.25rem);
+        scroll-margin-top: calc(var(--header-height) + 3.75rem);
       }
 
       .project-section h2 {
@@ -2019,38 +2164,52 @@ ${projectItems}
   return { header, footer };
 }
 
-export function renderMeshwatchPageHtml(config = DEFAULT_CONFIG) {
+function renderMeshwatchShell(
+  tabId,
+  bodyHtml,
+  config = DEFAULT_CONFIG,
+  { extraBodyHtml = "", extraScriptHtml = "", jsonLd = null } = {},
+) {
+  const tabIndex = MESHWATCH_TABS.findIndex((t) => t.id === tabId);
+  const tab = MESHWATCH_TABS[tabIndex >= 0 ? tabIndex : 0];
   const siteUrl = config.siteUrl.replace(/\/+$/, "");
-  const pageUrl = `${siteUrl}/projects/meshwatch/`;
+  const pageUrl = `${siteUrl}${tab.path}`;
   const heroImageUrl = `${siteUrl}/assets/projects/meshwatch/pbr-inspector.png`;
-  const title = "meshwatch — Native Rust/wgpu .glb Asset Inspector";
-  const description =
-    "Fast, local-first, zero-telemetry .glb/.gltf 3D asset inspector and validator built in Rust with native wgpu (Metal on macOS) and egui.";
-
-  const jsonLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "meshwatch",
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "macOS, Linux",
-    url: pageUrl,
-    image: heroImageUrl,
-    description,
-    softwareRequirements: "macOS (Apple Silicon) for native viewer; macOS or Linux for CLI",
-    codeRepository: "https://github.com/sv-tools/meshwatch",
-    author: {
-      "@type": "Person",
-      name: "Sergey Vilgelm",
-      url: `${siteUrl}/`,
-    },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
-  }).replaceAll("<", "\\u003c");
-
+  const isOverview = tab.id === "overview";
   const { header, footer } = renderSharedChrome({ activeProject: "meshwatch" });
+
+  const tabsHtml = MESHWATCH_TABS.map(
+    (item) =>
+      `          <a class="project-tab" href="${escapeHtml(item.path)}"${item.id === tab.id ? ' aria-current="page"' : ""}>${escapeHtml(item.label)}</a>`,
+  ).join("\n");
+
+  const prevTab = tabIndex > 0 ? MESHWATCH_TABS[tabIndex - 1] : null;
+  const nextTab =
+    tabIndex >= 0 && tabIndex < MESHWATCH_TABS.length - 1
+      ? MESHWATCH_TABS[tabIndex + 1]
+      : null;
+  const pagerHtml = !isOverview
+    ? [
+        '      <nav class="docs-pager" aria-label="Documentation pagination">',
+        prevTab
+          ? `        <a class="docs-pager-prev" href="${escapeHtml(prevTab.path)}">&larr; ${escapeHtml(prevTab.label)}</a>`
+          : "",
+        nextTab
+          ? `        <a class="docs-pager-next" href="${escapeHtml(nextTab.path)}">${escapeHtml(nextTab.label)} &rarr;</a>`
+          : "",
+        "      </nav>",
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : "";
+
+  const brandHeading = isOverview
+    ? '<h1 class="page-title">meshwatch</h1>'
+    : '<p class="project-brand-title"><a href="/projects/meshwatch/">meshwatch</a></p>';
+
+  const jsonLdTag = jsonLd
+    ? `\n    <script type="application/ld+json">${jsonLd}</script>`
+    : "";
 
   return `<!doctype html>
 <html lang="en">
@@ -2058,18 +2217,18 @@ export function renderMeshwatchPageHtml(config = DEFAULT_CONFIG) {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="description" content="${escapeHtml(tab.description)}" />
     <meta name="author" content="Sergey Vilgelm" />
     <link rel="canonical" href="${escapeHtml(pageUrl)}" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sergey Vilgelm" />
-    <meta property="og:title" content="${escapeHtml(title)}" />
-    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:title" content="${escapeHtml(tab.title)}" />
+    <meta property="og:description" content="${escapeHtml(tab.description)}" />
     <meta property="og:url" content="${escapeHtml(pageUrl)}" />
     <meta property="og:image" content="${escapeHtml(heroImageUrl)}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${escapeHtml(title)}" />
-    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:title" content="${escapeHtml(tab.title)}" />
+    <meta name="twitter:description" content="${escapeHtml(tab.description)}" />
     <meta name="twitter:image" content="${escapeHtml(heroImageUrl)}" />
     <link href="/assets/favicon.ico" rel="shortcut icon" />
     <link
@@ -2078,8 +2237,7 @@ export function renderMeshwatchPageHtml(config = DEFAULT_CONFIG) {
       title="${escapeHtml(config.siteTitle)}"
       href="/feed.xml"
     />
-    <title>${escapeHtml(title)} — Sergey Vilgelm</title>
-    <script type="application/ld+json">${jsonLd}</script>${THEME_INIT_SCRIPT}
+    <title>${escapeHtml(tab.title)} — Sergey Vilgelm</title>${jsonLdTag}${THEME_INIT_SCRIPT}
     <style>${SHARED_BLOG_CSS}${PROJECT_PAGE_CSS}
     </style>
   </head>
@@ -2090,7 +2248,7 @@ ${header}
         <a href="/">&larr; Home</a>
       </div>
 
-      <section class="project-hero">
+      <header class="project-header">
         <div class="project-title-row">
           <img
             class="project-icon"
@@ -2100,7 +2258,7 @@ ${header}
             height="56"
           />
           <div>
-            <h1 class="page-title">meshwatch</h1>
+            ${brandHeading}
             <div class="project-badges">
               <span class="project-badge">v0.6.0</span>
               <span class="project-badge">Rust &amp; wgpu (Metal / WebGPU / WebGL2)</span>
@@ -2111,7 +2269,21 @@ ${header}
             </div>
           </div>
         </div>
+      </header>
 
+      <nav class="project-tabs" aria-label="meshwatch sections">
+${tabsHtml}
+      </nav>
+
+${bodyHtml}${pagerHtml ? `\n${pagerHtml}` : ""}
+    </main>${extraBodyHtml ? `\n${extraBodyHtml}` : ""}
+${footer}${THEME_TOGGLE_SCRIPT}${extraScriptHtml}${VIEW_COUNTER_SCRIPT}
+  </body>
+</html>
+`;
+}
+
+const MESHWATCH_OVERVIEW_BODY_HTML = `      <section class="project-hero">
         <p class="project-lead">
           Fast, local-first, zero-telemetry <code>.glb</code> / <code>.gltf</code>
           3D asset inspector and game-budget validator. Built for indie game
@@ -2124,26 +2296,11 @@ ${header}
 
         <div class="project-actions">
           <a class="btn btn-primary" href="#demo">Try Live Web Demo</a>
-          <a class="btn" href="#cli-reference">CLI Reference</a>
           <a class="btn" href="#install">Install via Homebrew</a>
           <a class="btn" href="https://github.com/sv-tools/meshwatch/releases">Download macOS .app</a>
           <a class="btn" href="https://github.com/sv-tools/meshwatch">GitHub Repository</a>
           <a class="btn" href="https://github.com/sponsors/SVilgelm?frequency=one-time">Support ($10)</a>
         </div>
-
-        <nav class="docs-toc" aria-label="Documentation sections">
-          <span class="docs-toc-label">Docs</span>
-          <a href="#demo">Web Demo</a>
-          <a href="#features">Capabilities</a>
-          <a href="#screenshots">Screenshots</a>
-          <a href="#install">Install</a>
-          <a href="#cli-reference">CLI Reference</a>
-          <a href="#config-reference">.meshwatch.toml</a>
-          <a href="#rules-reference">Validation Rules</a>
-          <a href="#viewer-reference">Viewer Shortcuts</a>
-          <a href="#mcp-reference">MCP Server</a>
-          <a href="#license">License</a>
-        </nav>
 
         <figure class="shot-figure">
           <button
@@ -2402,8 +2559,30 @@ cd meshwatch
 cargo build --release --workspace</code></pre>
       </section>
 
-      <section id="cli-reference" class="project-section">
-        <h2>CLI Reference</h2>
+      <section id="license" class="project-section">
+        <h2>License &amp; Voluntary Support</h2>
+        <div class="license-box">
+          <p>
+            <strong>meshwatch</strong> is source-available under the custom
+            <a href="https://github.com/sv-tools/meshwatch/blob/main/LICENSE.md">Meshwatch Small Business &amp; Indie License</a>
+            (adapted from PolyForm Small Business 1.0.0): free for individuals,
+            students, noncommercial use, and indie teams with
+            <strong>fewer than 10 people</strong> and
+            <strong>less than $10,000 USD annual gross revenue</strong>.
+          </p>
+          <p>
+            If meshwatch saves you time — or your organization exceeds the Small
+            Business limit — you can support development with a voluntary
+            <strong>$10 one-time</strong> contribution or a
+            <strong>$500 commercial team license</strong> on
+            <a href="https://github.com/sponsors/SVilgelm?frequency=one-time">GitHub Sponsors</a>.
+            Honor system: no license keys, no accounts, and no online checks.
+          </p>
+        </div>
+      </section>`;
+
+const MESHWATCH_CLI_BODY_HTML = `      <section id="cli-reference" class="project-section doc-lead-section">
+        <h1>CLI Reference</h1>
         <p>
           <strong>meshwatch</strong> ships two binaries:
           <code>meshwatch</code> (the native Metal/wgpu desktop viewer and
@@ -2931,9 +3110,14 @@ meshwatch-cli mcp --port 7890</code></pre>
             </table>
           </div>
         </div>
-      </section>
+      </section>`;
 
-      <section id="config-reference" class="project-section">
+const MESHWATCH_CONFIG_BODY_HTML = `      <section id="config-reference" class="project-section doc-lead-section">
+        <h1><code>.meshwatch.toml</code> &amp; Validation Rules</h1>
+        <nav class="docs-subnav" aria-label="Config and rules sections">
+          <a href="#config-reference"><code>.meshwatch.toml</code></a>
+          <a href="#rules-reference">Validation Rules</a>
+        </nav>
         <h2><code>.meshwatch.toml</code> Configuration Reference</h2>
         <p>
           Place a single <code>.meshwatch.toml</code> (or
@@ -3102,10 +3286,10 @@ textures = { max_resolution = 4096, search_roots = ["assets/hd"] }</code></pre>
             </tbody>
           </table>
         </div>
-      </section>
+      </section>`;
 
-      <section id="viewer-reference" class="project-section">
-        <h2>Native Viewer Controls &amp; Shortcuts</h2>
+const MESHWATCH_VIEWER_BODY_HTML = `      <section id="viewer-reference" class="project-section doc-lead-section">
+        <h1>Native Viewer Controls &amp; Shortcuts</h1>
         <p>
           <strong>Mouse / Trackpad:</strong> Left-drag to orbit &middot;
           Right-drag, Middle-drag, or <code>Shift</code> + Left-drag to pan
@@ -3156,10 +3340,10 @@ textures = { max_resolution = 4096, search_roots = ["assets/hd"] }</code></pre>
             </tbody>
           </table>
         </div>
-      </section>
+      </section>`;
 
-      <section id="mcp-reference" class="project-section">
-        <h2>MCP Server &amp; AI Agent Integration</h2>
+const MESHWATCH_MCP_BODY_HTML = `      <section id="mcp-reference" class="project-section doc-lead-section">
+        <h1>MCP Server &amp; AI Agent Integration</h1>
         <p>
           <strong>meshwatch</strong> speaks Model Context Protocol (JSON-RPC
           2.0) over both <strong>Streamable HTTP</strong>
@@ -3266,31 +3450,9 @@ textures = { max_resolution = 4096, search_roots = ["assets/hd"] }</code></pre>
     "tight_frame": true
   }
 }</code></pre>
-      </section>
+      </section>`;
 
-      <section id="license" class="project-section">
-        <h2>License &amp; Voluntary Support</h2>
-        <div class="license-box">
-          <p>
-            <strong>meshwatch</strong> is source-available under the custom
-            <a href="https://github.com/sv-tools/meshwatch/blob/main/LICENSE.md">Meshwatch Small Business &amp; Indie License</a>
-            (adapted from PolyForm Small Business 1.0.0): free for individuals,
-            students, noncommercial use, and indie teams with
-            <strong>fewer than 10 people</strong> and
-            <strong>less than $10,000 USD annual gross revenue</strong>.
-          </p>
-          <p>
-            If meshwatch saves you time — or your organization exceeds the Small
-            Business limit — you can support development with a voluntary
-            <strong>$10 one-time</strong> contribution or a
-            <strong>$500 commercial team license</strong> on
-            <a href="https://github.com/sponsors/SVilgelm?frequency=one-time">GitHub Sponsors</a>.
-            Honor system: no license keys, no accounts, and no online checks.
-          </p>
-        </div>
-      </section>
-    </main>
-
+const MESHWATCH_OVERVIEW_EXTRA_BODY = `
     <dialog class="lightbox" aria-label="Screenshot preview">
       <div class="lightbox-inner">
         <button class="lightbox-close" type="button" aria-label="Close preview">
@@ -3299,9 +3461,34 @@ textures = { max_resolution = 4096, search_roots = ["assets/hd"] }</code></pre>
         <img src="" alt="" />
         <p class="lightbox-caption"></p>
       </div>
-    </dialog>
-${footer}${THEME_TOGGLE_SCRIPT}
+    </dialog>`;
+
+const MESHWATCH_OVERVIEW_EXTRA_SCRIPT = `
     <script>
+      (() => {
+        const hash = window.location.hash;
+        if (hash) {
+          const targetMap = {
+            "#cli-reference": "/projects/meshwatch/cli/",
+            "#cli-meshwatch": "/projects/meshwatch/cli/#cli-meshwatch",
+            "#cli-check": "/projects/meshwatch/cli/#cli-check",
+            "#cli-diff": "/projects/meshwatch/cli/#cli-diff",
+            "#cli-inspect": "/projects/meshwatch/cli/#cli-inspect",
+            "#cli-convert": "/projects/meshwatch/cli/#cli-convert",
+            "#cli-mcp": "/projects/meshwatch/cli/#cli-mcp",
+            "#cli-about": "/projects/meshwatch/cli/#cli-about",
+            "#cli-env": "/projects/meshwatch/cli/#cli-env",
+            "#config-reference": "/projects/meshwatch/config/#config-reference",
+            "#rules-reference": "/projects/meshwatch/config/#rules-reference",
+            "#viewer-reference": "/projects/meshwatch/viewer/",
+            "#mcp-reference": "/projects/meshwatch/mcp/",
+          };
+          if (targetMap[hash]) {
+            window.location.replace(targetMap[hash]);
+            return;
+          }
+        }
+      })();
       (() => {
         const dialog = document.querySelector("dialog.lightbox");
         if (!dialog) return;
@@ -3331,10 +3518,69 @@ ${footer}${THEME_TOGGLE_SCRIPT}
             '<div class="demo-iframe-wrap"><iframe src="https://meshwatch.vilgelm.com/?embed=1" title="meshwatch interactive WebAssembly 3D inspector" allow="fullscreen"></iframe></div>';
         });
       })();
-    </script>${VIEW_COUNTER_SCRIPT}
-  </body>
-</html>
-`;
+    </script>`;
+
+const MESHWATCH_TAB_BODIES = {
+  overview: MESHWATCH_OVERVIEW_BODY_HTML,
+  cli: MESHWATCH_CLI_BODY_HTML,
+  config: MESHWATCH_CONFIG_BODY_HTML,
+  viewer: MESHWATCH_VIEWER_BODY_HTML,
+  mcp: MESHWATCH_MCP_BODY_HTML,
+};
+
+export function renderMeshwatchTabPageHtml(tabId, config = DEFAULT_CONFIG) {
+  const bodyHtml = MESHWATCH_TAB_BODIES[tabId];
+  if (!bodyHtml) {
+    throw new Error(`Unknown meshwatch tab: ${tabId}`);
+  }
+  if (tabId === "overview") {
+    const siteUrl = config.siteUrl.replace(/\/+$/, "");
+    const pageUrl = `${siteUrl}/projects/meshwatch/`;
+    const heroImageUrl = `${siteUrl}/assets/projects/meshwatch/pbr-inspector.png`;
+    const tab = MESHWATCH_TABS[0];
+    const jsonLd = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "meshwatch",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "macOS, Linux",
+      url: pageUrl,
+      image: heroImageUrl,
+      description: tab.description,
+      softwareRequirements:
+        "macOS (Apple Silicon) for native viewer; macOS or Linux for CLI",
+      codeRepository: "https://github.com/sv-tools/meshwatch",
+      author: {
+        "@type": "Person",
+        name: "Sergey Vilgelm",
+        url: `${siteUrl}/`,
+      },
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    }).replaceAll("<", "\\u003c");
+
+    return renderMeshwatchShell("overview", bodyHtml, config, {
+      extraBodyHtml: MESHWATCH_OVERVIEW_EXTRA_BODY,
+      extraScriptHtml: MESHWATCH_OVERVIEW_EXTRA_SCRIPT,
+      jsonLd,
+    });
+  }
+
+  return renderMeshwatchShell(tabId, bodyHtml, config);
+}
+
+export function renderMeshwatchPageHtml(config = DEFAULT_CONFIG) {
+  return renderMeshwatchTabPageHtml("overview", config);
+}
+
+export function renderMeshwatchPages(config = DEFAULT_CONFIG) {
+  return MESHWATCH_TABS.map((tab) => ({
+    ...tab,
+    html: renderMeshwatchTabPageHtml(tab.id, config),
+  }));
 }
 
 export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
@@ -3742,6 +3988,11 @@ export function generateSitemapXml(posts, config = DEFAULT_CONFIG) {
       changefreq: "monthly",
       priority: "0.90",
     })),
+    ...MESHWATCH_TABS.filter((tab) => tab.id !== "overview").map((tab) => ({
+      loc: `${siteUrl}${tab.path}`,
+      changefreq: "monthly",
+      priority: "0.80",
+    })),
     { loc: `${siteUrl}/feed.xml`, changefreq: "weekly", priority: "0.80" },
     {
       loc: `${siteUrl}/SergeyVilgelmCV.pdf`,
@@ -4133,14 +4384,13 @@ export async function buildSite({
     "utf8",
   );
 
-  // Write dedicated project pages (/projects/meshwatch/ + /meshwatch/ redirect)
-  const meshwatchDir = path.join(resolvedOutDir, "projects", "meshwatch");
-  fs.mkdirSync(meshwatchDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(meshwatchDir, "index.html"),
-    renderMeshwatchPageHtml(config),
-    "utf8",
-  );
+  // Write dedicated project pages (/projects/meshwatch/* tabs + /meshwatch/ redirect)
+  for (const page of renderMeshwatchPages(config)) {
+    const relDir = page.path.replace(/^\/+|\/+$/g, "");
+    const pageDir = path.join(resolvedOutDir, relDir);
+    fs.mkdirSync(pageDir, { recursive: true });
+    fs.writeFileSync(path.join(pageDir, "index.html"), page.html, "utf8");
+  }
 
   const meshwatchShortDir = path.join(resolvedOutDir, "meshwatch");
   fs.mkdirSync(meshwatchShortDir, { recursive: true });

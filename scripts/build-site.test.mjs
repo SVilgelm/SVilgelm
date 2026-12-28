@@ -23,6 +23,7 @@ import {
   renderBlogIndexPageHtml,
   renderCvRedirectHtml,
   renderMeshwatchPageHtml,
+  renderMeshwatchTabPageHtml,
   renderPostPageHtml,
   renderProjectsHtml,
   renderTagIndexPageHtml,
@@ -274,59 +275,84 @@ test("a leading canonical comment points reposts at the original and drops them 
   }
 });
 
-test("renderMeshwatchPageHtml renders product page with screenshots, install steps, full CLI/config/MCP docs, and Projects dropdown", () => {
-  const html = renderMeshwatchPageHtml();
+test("renderMeshwatchPageHtml and docs tab pages split overview and CLI/config/viewer/MCP docs across tabs", () => {
+  const overview = renderMeshwatchPageHtml();
   assert.match(
-    html,
+    overview,
     /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/meshwatch\/" \/>/,
   );
   assert.match(
-    html,
+    overview,
     /<meta property="og:image" content="https:\/\/vilgelm\.com\/assets\/projects\/meshwatch\/pbr-inspector\.png" \/>/,
   );
-  assert.match(html, /"@type":"SoftwareApplication"/);
-  assert.match(html, /brew install sv-tools\/apps\/meshwatch/);
-  assert.match(html, /\/assets\/projects\/meshwatch\/uv-checker\.png/);
-  assert.match(html, /\/assets\/projects\/meshwatch\/wireframe-normal\.png/);
-  assert.match(html, /\/assets\/projects\/meshwatch\/character-pbr\.png/);
-  assert.match(html, /\.meshwatch\.toml/);
-  assert.match(html, /GPU Vertex Skinning/);
-  assert.match(html, /Native KTX2 \(BC7\/BC5\)/);
-  assert.match(html, /id="cli-reference"/);
-  assert.match(html, /id="config-reference"/);
-  assert.match(html, /id="rules-reference"/);
-  assert.match(html, /id="viewer-reference"/);
-  assert.match(html, /id="mcp-reference"/);
-  assert.match(html, /--headless/);
-  assert.match(html, /--max-vertices/);
-  assert.match(html, /--warn-embedded-mb/);
-  assert.match(html, /--fix-plan/);
-  assert.match(html, /--summary/);
-  assert.match(html, /--prefer-ktx2/);
-  assert.match(html, /v0\.6\.0/);
-  assert.match(html, /--fail-on-regression/);
-  assert.match(html, /--fail-on-removed/);
-  assert.match(html, /--exit-with-client/);
-  assert.match(html, /show_open_edges/);
-  assert.match(html, /content_changed/);
-  assert.match(html, /meshwatch-cli diff/);
-  assert.match(html, /meshwatch-cli inspect/);
-  assert.match(html, /meshwatch-cli convert/);
-  assert.match(html, /meshwatch-cli mcp/);
-  assert.match(html, /textures\.missing/);
-  assert.match(html, /textures\.embedded_uncompressed/);
-  assert.match(html, /inspect_contact_sheet/);
-  assert.match(html, /diff_assets/);
-  assert.match(html, /launch-meshwatch-demo/);
-  assert.match(html, /https:\/\/meshwatch\.vilgelm\.com\//);
-  assert.match(html, /class="nav-toggle"/);
-  assert.match(html, /id="nav-menu"/);
-  assert.match(html, /class="nav-sponsor" href="https:\/\/github\.com\/sponsors\/SVilgelm"/);
-  assert.match(html, /class="nav-dropdown"/);
+  assert.match(overview, /"@type":"SoftwareApplication"/);
+  assert.match(overview, /v0\.6\.0/);
+  assert.match(overview, /brew install sv-tools\/apps\/meshwatch/);
+  assert.match(overview, /\/assets\/projects\/meshwatch\/uv-checker\.png/);
+  assert.match(overview, /\/assets\/projects\/meshwatch\/wireframe-normal\.png/);
+  assert.match(overview, /\/assets\/projects\/meshwatch\/character-pbr\.png/);
+  assert.match(overview, /\.meshwatch\.toml/);
+  assert.match(overview, /GPU Vertex Skinning/);
+  assert.match(overview, /Native KTX2 \(BC7\/BC5\)/);
+  assert.match(overview, /launch-meshwatch-demo/);
+  assert.match(overview, /https:\/\/meshwatch\.vilgelm\.com\//);
+  assert.match(overview, /class="project-tabs"/);
+  assert.match(overview, /class="project-tab" href="\/projects\/meshwatch\/" aria-current="page">Overview<\/a>/);
+  assert.match(overview, /class="project-tab" href="\/projects\/meshwatch\/cli\/">CLI<\/a>/);
+  assert.match(overview, /class="project-tab" href="\/projects\/meshwatch\/config\/">Config &amp; Rules<\/a>/);
+  assert.match(overview, /class="project-tab" href="\/projects\/meshwatch\/viewer\/">Viewer<\/a>/);
+  assert.match(overview, /class="project-tab" href="\/projects\/meshwatch\/mcp\/">MCP<\/a>/);
+  assert.doesNotMatch(overview, /id="cli-reference"/);
+  assert.doesNotMatch(overview, /id="mcp-reference"/);
+  assert.match(overview, /"#cli-reference": "\/projects\/meshwatch\/cli\/"/);
+  assert.match(overview, /class="nav-toggle"/);
+  assert.match(overview, /id="nav-menu"/);
+  assert.match(overview, /class="nav-sponsor" href="https:\/\/github\.com\/sponsors\/SVilgelm"/);
+  assert.match(overview, /class="nav-dropdown"/);
   assert.match(
-    html,
+    overview,
     /href="\/projects\/meshwatch\/" aria-current="page"><img class="dropdown-icon" src="\/assets\/projects\/meshwatch\/icon\.png" alt="" width="20" height="20" \/>meshwatch<\/a>/,
   );
+
+  const cli = renderMeshwatchTabPageHtml("cli");
+  assert.match(cli, /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/meshwatch\/cli\/" \/>/);
+  assert.match(cli, /class="project-tab" href="\/projects\/meshwatch\/cli\/" aria-current="page">CLI<\/a>/);
+  assert.match(cli, /id="cli-reference"/);
+  assert.match(cli, /--headless/);
+  assert.match(cli, /--max-vertices/);
+  assert.match(cli, /--warn-embedded-mb/);
+  assert.match(cli, /--fix-plan/);
+  assert.match(cli, /--summary/);
+  assert.match(cli, /--prefer-ktx2/);
+  assert.match(cli, /--fail-on-regression/);
+  assert.match(cli, /--fail-on-removed/);
+  assert.match(cli, /--exit-with-client/);
+  assert.match(cli, /content_changed/);
+  assert.match(cli, /meshwatch-cli diff/);
+  assert.match(cli, /meshwatch-cli inspect/);
+  assert.match(cli, /meshwatch-cli convert/);
+  assert.match(cli, /meshwatch-cli mcp/);
+
+  const config = renderMeshwatchTabPageHtml("config");
+  assert.match(config, /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/meshwatch\/config\/" \/>/);
+  assert.match(config, /class="project-tab" href="\/projects\/meshwatch\/config\/" aria-current="page">Config &amp; Rules<\/a>/);
+  assert.match(config, /id="config-reference"/);
+  assert.match(config, /id="rules-reference"/);
+  assert.match(config, /textures\.missing/);
+  assert.match(config, /textures\.embedded_uncompressed/);
+
+  const viewer = renderMeshwatchTabPageHtml("viewer");
+  assert.match(viewer, /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/meshwatch\/viewer\/" \/>/);
+  assert.match(viewer, /class="project-tab" href="\/projects\/meshwatch\/viewer\/" aria-current="page">Viewer<\/a>/);
+  assert.match(viewer, /id="viewer-reference"/);
+
+  const mcp = renderMeshwatchTabPageHtml("mcp");
+  assert.match(mcp, /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/meshwatch\/mcp\/" \/>/);
+  assert.match(mcp, /class="project-tab" href="\/projects\/meshwatch\/mcp\/" aria-current="page">MCP<\/a>/);
+  assert.match(mcp, /id="mcp-reference"/);
+  assert.match(mcp, /show_open_edges/);
+  assert.match(mcp, /inspect_contact_sheet/);
+  assert.match(mcp, /diff_assets/);
 });
 
 test("renderCvRedirectHtml tracks /cv view and redirects to /SergeyVilgelmCV.pdf", () => {
@@ -585,16 +611,24 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       "utf8",
     );
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/<\/loc>/);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/cli\/<\/loc>/);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/config\/<\/loc>/);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/viewer\/<\/loc>/);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/mcp\/<\/loc>/);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/4-article-4\//);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/tag\/rust\/<\/loc>/);
 
-    // /projects/meshwatch/ page, /meshwatch/ redirect, and screenshot assets
+    // /projects/meshwatch/* tab pages, /meshwatch/ redirect, and screenshot assets
     const meshwatchPage = fs.readFileSync(
       path.join(tmpOut, "projects", "meshwatch", "index.html"),
       "utf8",
     );
     assert.match(meshwatchPage, /<h1 class="page-title">meshwatch<\/h1>/);
     assert.match(meshwatchPage, /pbr-inspector\.png/);
+    for (const subtab of ["cli", "config", "viewer", "mcp"]) {
+      const tabPath = path.join(tmpOut, "projects", "meshwatch", subtab, "index.html");
+      assert.equal(fs.existsSync(tabPath), true);
+    }
     const meshwatchRedirect = fs.readFileSync(
       path.join(tmpOut, "meshwatch", "index.html"),
       "utf8",
