@@ -295,6 +295,8 @@ test("renderMeshwatchPageHtml renders product page with screenshots, install ste
   assert.match(html, /--max-vertices/);
   assert.match(html, /--summary/);
   assert.match(html, /--prefer-ktx2/);
+  assert.match(html, /meshwatch-cli diff/);
+  assert.match(html, /inspect_contact_sheet/);
   assert.match(html, /launch-meshwatch-demo/);
   assert.match(html, /https:\/\/meshwatch\.vilgelm\.com\//);
   assert.match(html, /class="nav-toggle"/);

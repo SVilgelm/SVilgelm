@@ -1888,7 +1888,7 @@ ${header}
           <div>
             <h1 class="page-title">meshwatch</h1>
             <div class="project-badges">
-              <span class="project-badge">v0.4.0</span>
+              <span class="project-badge">v0.5.0</span>
               <span class="project-badge">Rust &amp; wgpu (Metal / WebGPU / WebGL2)</span>
               <span class="project-badge">Native KTX2 (BC7/BC5)</span>
               <span class="project-badge">macOS .app &amp; Linux CLI</span>
@@ -1984,9 +1984,9 @@ ${header}
               Async background loading with native GPU <strong>KTX2</strong>
               (BC7 / BC5 normal Z-reconstruction / BC4 / BC3 / BC1) support,
               optional <code>prefer_ktx2</code> compressed VRAM accounting,
-              ambiguous texture root warnings, live file-watching
-              <strong>Auto-reload</strong>, and a native macOS <code>.app</code>
-              bundle with Finder <code>.glb</code>/<code>.gltf</code> association.
+              large embedded PNG/JPG BC7/BC5 savings warnings, ambiguous texture
+              root checks, live file-watching <strong>Auto-reload</strong>, and
+              a native macOS <code>.app</code> bundle with Finder association.
             </p>
           </div>
           <div class="feature-card">
@@ -2022,14 +2022,16 @@ ${header}
             </p>
           </div>
           <div class="feature-card">
-            <h3>Parallel Batch CLI, Summaries &amp; Peaks</h3>
+            <h3>Parallel Batch CLI, Diffs, Summaries &amp; Fix Plans</h3>
             <p>
               Multi-threaded <code>rayon</code> batch folder checks
               (<code>meshwatch-cli check -r assets/ --summary</code>) grouping
-              failures &amp; warnings by rule with worst offenders and peak
-              metrics across hundreds of models (~2,000 assets/sec), unified
-              JSON output, and parallel export to <code>.glb</code>,
-              <code>.obj</code>, <code>.stl</code>, and <code>.ply</code>.
+              failures &amp; warnings by rule with peak metrics,
+              <strong>pack/file diffing</strong> (<code>meshwatch-cli diff</code>
+              with triangle/VRAM deltas and new/fixed failures), actionable
+              <code>--fix-plan</code> hints, and parallel export to
+              <code>.glb</code>, <code>.obj</code>, <code>.stl</code>, and
+              <code>.ply</code>.
             </p>
           </div>
           <div class="feature-card">
@@ -2041,13 +2043,14 @@ ${header}
             </p>
           </div>
           <div class="feature-card">
-            <h3>Built-in MCP Server &amp; Multi-View Sheets</h3>
+            <h3>Headless MCP Server &amp; Contact Sheets</h3>
             <p>
               Exposes Streamable HTTP (<code>127.0.0.1:7842/mcp</code>) and a
-              stdio bridge (<code>meshwatch-cli mcp</code>) so AI agents can
-              load assets, orbit cameras, inspect validation reports, and
-              capture labeled <strong>multi-view contact sheets</strong>
-              (multiple render modes &amp; camera angles in one PNG call).
+              stdio bridge (<code>meshwatch-cli mcp --headless</code>) with
+              windowless offscreen GPU rendering — letting AI agents run
+              one-call <code>inspect_contact_sheet</code> visual QA (tightly
+              framed multi-view PNGs + metrics + <code>fix_plan</code>) and
+              <code>diff_assets</code>.
             </p>
           </div>
           <div class="feature-card">
@@ -2147,14 +2150,17 @@ ${header}
         <pre><code>brew install sv-tools/apps/meshwatch</code></pre>
 
         <p>Launch the viewer or validate entire asset folders in CI:</p>
-        <pre><code># Open models in tabs (preferring sibling .ktx2 textures when present)
+        <pre><code># Open models in tabs (or run windowless offscreen MCP server via --headless)
 meshwatch --prefer-ktx2 character.glb character_lod1.glb
 
 # Fast parallel batch summary grouped by rule + peak metrics (supports --preset .meshwatch.toml with [[overrides]])
 meshwatch-cli check -r /path/to/pack --preset .meshwatch.toml --summary --top 5
 
-# Single-file or folder check with explicit triangle, vertex &amp; topology caps
-meshwatch-cli check asset.glb --budget 12000 --max-vertices 16000 --max-non-manifold-edges 0 --max-degenerate-triangles 40 --prefer-ktx2 --json
+# Compare two asset packs or files (triangle/VRAM deltas + new/fixed failures)
+meshwatch-cli diff old_pack/ new_pack/ --preset .meshwatch.toml --prefer-ktx2 --summary --fail-on-regression
+
+# Single-file check with explicit caps + actionable KTX2/Blender fix plan
+meshwatch-cli check asset.glb --budget 12000 --max-vertices 16000 --fix-plan
 
 # Convert / repack into self-contained .glb or .obj / .stl / .ply
 meshwatch-cli convert model.gltf model_packed.glb</code></pre>
