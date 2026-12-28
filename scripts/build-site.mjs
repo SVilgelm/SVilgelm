@@ -1744,8 +1744,9 @@ ${header}
           <div>
             <h1 class="page-title">meshwatch</h1>
             <div class="project-badges">
+              <span class="project-badge">v0.2.0</span>
               <span class="project-badge">Rust &amp; wgpu (Metal)</span>
-              <span class="project-badge">macOS &amp; Linux CLI</span>
+              <span class="project-badge">macOS .app &amp; Linux CLI</span>
               <span class="project-badge">Zero Telemetry</span>
               <span class="project-badge">Built-in MCP Server</span>
             </div>
@@ -1756,12 +1757,14 @@ ${header}
           Fast, local-first, zero-telemetry <code>.glb</code> / <code>.gltf</code>
           3D asset inspector and game-budget validator. Built for indie game
           developers using Rust/wgpu, Bevy, Zig, or custom engines who want to
-          verify triangle counts, watertight topology, orientation, and PBR
-          channels in milliseconds without opening Blender.
+          verify triangle counts, watertight &amp; non-manifold topology, GPU-skinned
+          animations, VRAM footprints, and PBR channels in milliseconds without
+          opening Blender.
         </p>
 
         <div class="project-actions">
           <a class="btn btn-primary" href="#install">Install via Homebrew</a>
+          <a class="btn" href="https://github.com/sv-tools/meshwatch/releases">Download macOS .app</a>
           <a class="btn" href="https://github.com/sv-tools/meshwatch">GitHub Repository</a>
           <a class="btn" href="https://github.com/sponsors/SVilgelm?frequency=one-time">Support ($10)</a>
         </div>
@@ -1771,18 +1774,20 @@ ${header}
             class="shot-trigger"
             type="button"
             data-lightbox-src="/assets/projects/meshwatch/pbr-inspector.png"
-            data-lightbox-alt="meshwatch native Metal PBR viewport showing hull-frigate.glb with open boundary edge highlights and validation panel"
+            data-lightbox-alt="meshwatch v0.2.0 native Metal PBR viewport showing hull-frigate.glb with red open boundary edges, amber non-manifold edges, VRAM and pivot metrics, and live validation panel"
           >
             <img
               src="/assets/projects/meshwatch/pbr-inspector.png"
-              alt="meshwatch native Metal PBR viewport showing hull-frigate.glb with open boundary edge highlights and validation panel"
-              width="1440"
-              height="900"
+              alt="meshwatch v0.2.0 native Metal PBR viewport showing hull-frigate.glb with red open boundary edges, amber non-manifold edges, VRAM and pivot metrics, and live validation panel"
+              width="1520"
+              height="950"
             />
           </button>
           <figcaption>
-            Native Metal PBR viewport with multi-tab inspection, open boundary
-            edge highlights (red), and live game-asset budget validation.
+            Native Metal PBR viewport with multi-tab &amp; side-by-side LOD
+            comparison, red open-edge &amp; amber non-manifold highlights,
+            estimated VRAM &amp; floor/pivot alignment, and live game-asset
+            budget validation.
           </figcaption>
         </figure>
       </section>
@@ -1791,38 +1796,62 @@ ${header}
         <h2>Key Capabilities</h2>
         <div class="feature-grid">
           <div class="feature-card">
-            <h3>Native Metal PBR Viewer</h3>
+            <h3>Native Metal Viewer &amp; Live Hot Reload</h3>
             <p>
-              Opens <code>.glb</code> and <code>.gltf</code> assets in
-              milliseconds with GPU-cached multi-tab switching, drag-and-drop
-              loading, auto-framed orbit camera, and external PBR texture
-              auto-discovery.
+              Async background loading with GPU-cached multi-tab switching,
+              live file-watching <strong>Auto-reload</strong> for models,
+              external textures, and <code>.meshwatch.toml</code> (preserving
+              camera), plus a native macOS <code>.app</code> bundle with Finder
+              <code>.glb</code>/<code>.gltf</code> association.
             </p>
           </div>
           <div class="feature-card">
-            <h3>Game-Ready Budget Validation</h3>
+            <h3>GPU Vertex Skinning &amp; LOD Compare</h3>
             <p>
-              Automatically checks triangle budgets, spatially welded watertight
-              manifold topology (open boundary edges &amp; holes), material slot
-              counts, PBR texture presence, resolution limits, and Y-up/+Z scale.
+              Real-time WGSL linear blend skinning with clip picker, timeline
+              scrubber, speed, and loop controls — plus synced
+              <strong>side-by-side comparison</strong> across open tabs with
+              live triangle, open-edge, and VRAM deltas.
             </p>
           </div>
           <div class="feature-card">
-            <h3>10 Render &amp; Debug Modes</h3>
+            <h3>Project <code>.meshwatch.toml</code> &amp; Deep Validation</h3>
             <p>
-              Switch channels with a single keypress: PBR Lit, Base Color,
-              Normal, Metallic, Roughness, Emissive, AO, UVs, Clay, and
-              Backfaces — plus wireframe, 1m floor grid, and red open-edge
-              overlays.
+              Auto-discovers root <code>.meshwatch.toml</code> with glob
+              <code>[[overrides]]</code> (e.g. <code>characters/*.glb</code>),
+              checking triangle budgets, open &amp; <strong>non-manifold</strong>
+              edges, material slots, PBR maps, texture limits,
+              <strong>estimated VRAM</strong>, and <strong>floor/pivot</strong>
+              alignment.
             </p>
           </div>
           <div class="feature-card">
-            <h3>Headless CLI &amp; Format Export</h3>
+            <h3>11 Render Modes, Lighting &amp; Overlays</h3>
             <p>
-              Gate CI pipelines with <code>meshwatch-cli check --json</code> or
-              repack &amp; export meshes to self-contained <code>.glb</code>,
-              <code>.obj</code> + <code>.mtl</code>, binary <code>.stl</code>,
-              and binary <code>.ply</code> from the File menu or CLI.
+              Instant keypress switching across PBR Lit, Base Color, Normal,
+              Metallic, Roughness, Emissive, AO, UVs, procedural
+              <strong>UV Checker / Texel Density</strong> (<code>U</code>),
+              Clay, and Backfaces — plus Studio/Rim/Flat lighting, Dark/Gray/Light
+              backdrops, Turntable (<code>Space</code>), 3D bounds (<code>B</code>),
+              and wireframe.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Parallel Batch CLI &amp; Format Export</h3>
+            <p>
+              Multi-threaded <code>rayon</code> batch folder checks
+              (<code>meshwatch-cli check -r assets/ --json</code>) with
+              header-only texture inspection (~2,000 assets/sec) and parallel
+              export to self-contained <code>.glb</code>, <code>.obj</code> +
+              <code>.mtl</code>, binary <code>.stl</code>, and <code>.ply</code>.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Shareable Validation Report Cards</h3>
+            <p>
+              Export a clean 1600&times;900 PNG summary card with a single click
+              (<code>Card</code>) combining the 3D render, geometry/VRAM/pivot
+              metrics, and PASS/WARN/FAIL badges for PRs, Slack, or Discord.
             </p>
           </div>
           <div class="feature-card">
@@ -1830,16 +1859,16 @@ ${header}
             <p>
               Exposes Streamable HTTP (<code>127.0.0.1:7842/mcp</code>) and a
               stdio bridge (<code>meshwatch-cli mcp</code>) so AI agents can
-              load assets, orbit cameras, inspect validation reports, and
-              capture live PNG screenshots.
+              load assets, switch render/lighting presets, orbit cameras,
+              inspect validation reports, and capture live PNG screenshots.
             </p>
           </div>
           <div class="feature-card">
             <h3>Local-First &amp; Zero Telemetry</h3>
             <p>
               No accounts, no cloud uploads, no analytics, and no license
-              servers. Everything stays on your machine and works completely
-              offline.
+              servers. Single-upload GPU texture aliasing halves VRAM usage and
+              everything runs completely offline.
             </p>
           </div>
         </div>
@@ -1852,21 +1881,44 @@ ${header}
             <button
               class="shot-trigger"
               type="button"
-              data-lightbox-src="/assets/projects/meshwatch/wireframe-normal.png"
-              data-lightbox-alt="meshwatch Normal channel view with wireframe and open-edge overlays on hull-frigate.glb"
+              data-lightbox-src="/assets/projects/meshwatch/uv-checker.png"
+              data-lightbox-alt="meshwatch procedural UV Checker and Texel Density mode with 3D bounding box wireframe and floor projection on hull-frigate.glb"
             >
               <img
-                src="/assets/projects/meshwatch/wireframe-normal.png"
-                alt="meshwatch Normal channel view with wireframe and open-edge overlays on hull-frigate.glb"
+                src="/assets/projects/meshwatch/uv-checker.png"
+                alt="meshwatch procedural UV Checker and Texel Density mode with 3D bounding box wireframe and floor projection on hull-frigate.glb"
                 loading="lazy"
-                width="1440"
-                height="900"
+                width="1520"
+                height="950"
               />
             </button>
             <figcaption>
-              Isolated Normal channel with triangle wireframe and open-edge
-              overlay — spot inverted normals, topology density, and mesh holes
-              at a glance.
+              Procedural UV Checker &amp; Texel Density view (<code>U</code>)
+              with 3D bounding-box wireframe &amp; Y=0 floor projection
+              (<code>B</code>) to catch UV stretching, flipped shells, and
+              off-floor pivots immediately.
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/meshwatch/wireframe-normal.png"
+              data-lightbox-alt="meshwatch Normal channel view with wireframe, open-edge, and non-manifold overlays on hull-frigate.glb"
+            >
+              <img
+                src="/assets/projects/meshwatch/wireframe-normal.png"
+                alt="meshwatch Normal channel view with wireframe, open-edge, and non-manifold overlays on hull-frigate.glb"
+                loading="lazy"
+                width="1520"
+                height="950"
+              />
+            </button>
+            <figcaption>
+              Isolated Normal channel with triangle wireframe and topology edge
+              overlay — spot inverted normals, mesh density, open seams (red),
+              and non-manifold edges (amber) at a glance.
             </figcaption>
           </figure>
 
@@ -1875,20 +1927,21 @@ ${header}
               class="shot-trigger"
               type="button"
               data-lightbox-src="/assets/projects/meshwatch/character-pbr.png"
-              data-lightbox-alt="meshwatch full-viewport PBR render of a 35k-triangle character with external 2K PBR textures and collapsed inspector"
+              data-lightbox-alt="meshwatch full-viewport PBR render of a 35k-triangle rigged character playing a GPU-skinned animation with external 2K PBR textures"
             >
               <img
                 src="/assets/projects/meshwatch/character-pbr.png"
-                alt="meshwatch full-viewport PBR render of a 35k-triangle character with external 2K PBR textures and collapsed inspector"
+                alt="meshwatch full-viewport PBR render of a 35k-triangle rigged character playing a GPU-skinned animation with external 2K PBR textures"
                 loading="lazy"
-                width="1440"
-                height="900"
+                width="1520"
+                height="950"
               />
             </button>
             <figcaption>
-              Full-viewport Metal PBR lighting with the Inspector sidebar
-              collapsed and sibling 2K <code>albedo</code> / <code>normal</code>
-              / <code>orm</code> maps auto-discovered from disk.
+              Full-viewport Metal PBR lighting with real-time GPU-skinned
+              animation playback (22 joints, clip selector &amp; timeline
+              scrubber) and auto-discovered 2K external <code>albedo</code> /
+              <code>normal</code> / <code>orm</code> maps.
             </figcaption>
           </figure>
         </div>
@@ -1900,15 +1953,20 @@ ${header}
           Install via Homebrew from
           <a href="https://github.com/sv-tools/homebrew-apps">sv-tools/homebrew-apps</a>
           (installs <code>meshwatch</code> + <code>meshwatch-cli</code> on macOS
-          Apple Silicon, and <code>meshwatch-cli</code> on Linux):
+          Apple Silicon, and <code>meshwatch-cli</code> on Linux), or grab the
+          macOS <code>.app</code> bundle from
+          <a href="https://github.com/sv-tools/meshwatch/releases">GitHub Releases</a>:
         </p>
         <pre><code>brew install sv-tools/apps/meshwatch</code></pre>
 
-        <p>Launch the viewer or validate assets in CI:</p>
-        <pre><code># Open one or more models in tabs
-meshwatch character.glb ship.glb
+        <p>Launch the viewer or validate entire asset folders in CI:</p>
+        <pre><code># Open one or more models in tabs (or compare LODs side-by-side)
+meshwatch character.glb character_lod1.glb
 
-# Headless validation against game budgets (non-zero exit on fail)
+# Fast parallel batch validation (auto-discovers .meshwatch.toml)
+meshwatch-cli check -r assets/ --json
+
+# Single-file check with explicit overrides (non-zero exit on fail)
 meshwatch-cli check asset.glb --budget 12000 --max-texture-res 2048
 
 # Convert / repack into self-contained .glb or .obj / .stl / .ply

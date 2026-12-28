@@ -286,8 +286,11 @@ test("renderMeshwatchPageHtml renders product page with screenshots, install ste
   );
   assert.match(html, /"@type":"SoftwareApplication"/);
   assert.match(html, /brew install sv-tools\/apps\/meshwatch/);
+  assert.match(html, /\/assets\/projects\/meshwatch\/uv-checker\.png/);
   assert.match(html, /\/assets\/projects\/meshwatch\/wireframe-normal\.png/);
   assert.match(html, /\/assets\/projects\/meshwatch\/character-pbr\.png/);
+  assert.match(html, /\.meshwatch\.toml/);
+  assert.match(html, /GPU Vertex Skinning/);
   assert.match(html, /class="nav-dropdown"/);
   assert.match(html, /href="\/projects\/meshwatch\/" aria-current="page">meshwatch<\/a>/);
 });
