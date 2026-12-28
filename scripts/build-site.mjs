@@ -1818,8 +1818,9 @@ ${header}
           <div>
             <h1 class="page-title">meshwatch</h1>
             <div class="project-badges">
-              <span class="project-badge">v0.2.0</span>
+              <span class="project-badge">v0.3.0</span>
               <span class="project-badge">Rust &amp; wgpu (Metal)</span>
+              <span class="project-badge">Native KTX2 (BC7/BC5)</span>
               <span class="project-badge">macOS .app &amp; Linux CLI</span>
               <span class="project-badge">Zero Telemetry</span>
               <span class="project-badge">Built-in MCP Server</span>
@@ -1831,9 +1832,10 @@ ${header}
           Fast, local-first, zero-telemetry <code>.glb</code> / <code>.gltf</code>
           3D asset inspector and game-budget validator. Built for indie game
           developers using Rust/wgpu, Bevy, Zig, or custom engines who want to
-          verify triangle counts, watertight &amp; non-manifold topology, GPU-skinned
-          animations, VRAM footprints, and PBR channels in milliseconds without
-          opening Blender.
+          verify triangle &amp; vertex counts, watertight &amp; non-manifold
+          topology, GPU-skinned animations, native KTX2 (BC7/BC5) textures,
+          VRAM footprints, and PBR channels in milliseconds without opening
+          Blender.
         </p>
 
         <div class="project-actions">
@@ -1870,13 +1872,13 @@ ${header}
         <h2>Key Capabilities</h2>
         <div class="feature-grid">
           <div class="feature-card">
-            <h3>Native Metal Viewer &amp; Live Hot Reload</h3>
+            <h3>Native Metal Viewer, KTX2 &amp; Hot Reload</h3>
             <p>
-              Async background loading with GPU-cached multi-tab switching,
-              live file-watching <strong>Auto-reload</strong> for models,
-              external textures, and <code>.meshwatch.toml</code> (preserving
-              camera), plus a native macOS <code>.app</code> bundle with Finder
-              <code>.glb</code>/<code>.gltf</code> association.
+              Async background loading with native GPU <strong>KTX2</strong>
+              (BC7 / BC5 normal Z-reconstruction / BC4 / BC3 / BC1) support,
+              configurable <code>search_roots</code>, live file-watching
+              <strong>Auto-reload</strong>, and a native macOS <code>.app</code>
+              bundle with Finder <code>.glb</code>/<code>.gltf</code> association.
             </p>
           </div>
           <div class="feature-card">
@@ -1889,14 +1891,13 @@ ${header}
             </p>
           </div>
           <div class="feature-card">
-            <h3>Project <code>.meshwatch.toml</code> &amp; Deep Validation</h3>
+            <h3>Strict <code>.meshwatch.toml</code> &amp; Deep Validation</h3>
             <p>
               Auto-discovers root <code>.meshwatch.toml</code> with glob
-              <code>[[overrides]]</code> (e.g. <code>characters/*.glb</code>),
-              checking triangle budgets, open &amp; <strong>non-manifold</strong>
-              edges, material slots, PBR maps, texture limits,
-              <strong>estimated VRAM</strong>, and <strong>floor/pivot</strong>
-              alignment.
+              <code>[[overrides]]</code> and unknown-key checking — validating
+              triangle &amp; <strong>vertex budgets</strong>, open-edge severity,
+              <strong>non-manifold</strong> &amp; <strong>degenerate triangle</strong>
+              caps, material slots, PBR maps, texture limits, VRAM, and floor/pivot.
             </p>
           </div>
           <div class="feature-card">
@@ -1914,10 +1915,11 @@ ${header}
             <h3>Parallel Batch CLI &amp; Format Export</h3>
             <p>
               Multi-threaded <code>rayon</code> batch folder checks
-              (<code>meshwatch-cli check -r assets/ --json</code>) with
-              header-only texture inspection (~2,000 assets/sec) and parallel
-              export to self-contained <code>.glb</code>, <code>.obj</code> +
-              <code>.mtl</code>, binary <code>.stl</code>, and <code>.ply</code>.
+              (<code>meshwatch-cli check -r assets/ --json</code>) with unified
+              JSON output, fast PNG/KTX2 header inspection (~2,000 assets/sec),
+              and parallel export to self-contained <code>.glb</code>,
+              <code>.obj</code> + <code>.mtl</code>, binary <code>.stl</code>,
+              and <code>.ply</code>.
             </p>
           </div>
           <div class="feature-card">
@@ -2034,14 +2036,14 @@ ${header}
         <pre><code>brew install sv-tools/apps/meshwatch</code></pre>
 
         <p>Launch the viewer or validate entire asset folders in CI:</p>
-        <pre><code># Open one or more models in tabs (or compare LODs side-by-side)
-meshwatch character.glb character_lod1.glb
+        <pre><code># Open models in tabs (resolves KTX2/PNG textures via .meshwatch.toml or --texture-root)
+meshwatch --texture-root assets/hd character.glb character_lod1.glb
 
-# Fast parallel batch validation (auto-discovers .meshwatch.toml)
-meshwatch-cli check -r assets/ --json
+# Fast parallel batch validation (unified JSON output for 1 or N files)
+meshwatch-cli check -r assets/ --strict --json
 
-# Single-file check with explicit overrides (non-zero exit on fail)
-meshwatch-cli check asset.glb --budget 12000 --max-texture-res 2048
+# Single-file or folder check with explicit triangle, vertex &amp; topology caps
+meshwatch-cli check asset.glb --budget 12000 --max-vertices 16000 --max-non-manifold-edges 0 --max-degenerate-triangles 40
 
 # Convert / repack into self-contained .glb or .obj / .stl / .ply
 meshwatch-cli convert model.gltf model_packed.glb</code></pre>

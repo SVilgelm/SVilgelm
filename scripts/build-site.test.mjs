@@ -291,6 +291,8 @@ test("renderMeshwatchPageHtml renders product page with screenshots, install ste
   assert.match(html, /\/assets\/projects\/meshwatch\/character-pbr\.png/);
   assert.match(html, /\.meshwatch\.toml/);
   assert.match(html, /GPU Vertex Skinning/);
+  assert.match(html, /Native KTX2 \(BC7\/BC5\)/);
+  assert.match(html, /--max-vertices/);
   assert.match(html, /class="nav-toggle"/);
   assert.match(html, /id="nav-menu"/);
   assert.match(html, /class="nav-dropdown"/);
