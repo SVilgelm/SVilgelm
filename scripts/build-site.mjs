@@ -2260,10 +2260,10 @@ ${header}
           <div>
             ${brandHeading}
             <div class="project-badges">
-              <span class="project-badge">v0.6.1</span>
-              <span class="project-badge">Rust &amp; wgpu (Metal / WebGPU / WebGL2)</span>
+              <span class="project-badge">v0.7.0</span>
+              <span class="project-badge">Rust &amp; wgpu (Metal / DX12 / WebGPU / WebGL2)</span>
               <span class="project-badge">Native KTX2 (BC7/BC5)</span>
-              <span class="project-badge">macOS .app &amp; Linux CLI</span>
+              <span class="project-badge">macOS, Windows &amp; Linux CLI</span>
               <span class="project-badge">Zero Telemetry</span>
               <span class="project-badge">Built-in MCP Server</span>
             </div>
@@ -2297,7 +2297,7 @@ const MESHWATCH_OVERVIEW_BODY_HTML = `      <section class="project-hero">
         <div class="project-actions">
           <a class="btn btn-primary" href="#demo">Try Live Web Demo</a>
           <a class="btn" href="#install">Install via Homebrew</a>
-          <a class="btn" href="https://github.com/sv-tools/meshwatch/releases">Download macOS .app</a>
+          <a class="btn" href="https://github.com/sv-tools/meshwatch/releases">Download macOS &amp; Windows</a>
           <a class="btn" href="https://github.com/sv-tools/meshwatch">GitHub Repository</a>
           <a class="btn" href="https://github.com/sponsors/SVilgelm?frequency=one-time">Support ($10)</a>
         </div>
@@ -2532,7 +2532,9 @@ const MESHWATCH_OVERVIEW_BODY_HTML = `      <section class="project-hero">
           <a href="https://github.com/sv-tools/homebrew-apps">sv-tools/homebrew-apps</a>
           (installs <code>meshwatch</code> + <code>meshwatch-cli</code> on macOS
           Apple Silicon, and <code>meshwatch-cli</code> on Linux), or grab the
-          macOS <code>.app</code> bundle from
+          macOS <code>.app</code> bundle or portable Windows
+          <code>x86_64</code> <code>.zip</code> (<code>meshwatch.exe</code> +
+          <code>meshwatch-cli.exe</code>) from
           <a href="https://github.com/sv-tools/meshwatch/releases">GitHub Releases</a>:
         </p>
         <pre><code>brew install sv-tools/apps/meshwatch</code></pre>
@@ -3544,12 +3546,12 @@ export function renderMeshwatchTabPageHtml(tabId, config = DEFAULT_CONFIG) {
       "@type": "SoftwareApplication",
       name: "meshwatch",
       applicationCategory: "DeveloperApplication",
-      operatingSystem: "macOS, Linux",
+      operatingSystem: "macOS, Windows, Linux",
       url: pageUrl,
       image: heroImageUrl,
       description: tab.description,
       softwareRequirements:
-        "macOS (Apple Silicon) for native viewer; macOS or Linux for CLI",
+        "macOS (Apple Silicon) or Windows (x86_64) for native viewer; macOS, Windows, or Linux for CLI",
       codeRepository: "https://github.com/sv-tools/meshwatch",
       author: {
         "@type": "Person",

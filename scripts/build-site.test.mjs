@@ -286,7 +286,7 @@ test("renderMeshwatchPageHtml and docs tab pages split overview and CLI/config/v
     /<meta property="og:image" content="https:\/\/vilgelm\.com\/assets\/projects\/meshwatch\/pbr-inspector\.png" \/>/,
   );
   assert.match(overview, /"@type":"SoftwareApplication"/);
-  assert.match(overview, /v0\.6\.1/);
+  assert.match(overview, /v0\.7\.0/);
   assert.match(overview, /brew install sv-tools\/apps\/meshwatch/);
   assert.match(overview, /\/assets\/projects\/meshwatch\/uv-checker\.png/);
   assert.match(overview, /\/assets\/projects\/meshwatch\/wireframe-normal\.png/);
