@@ -799,10 +799,11 @@ const SHARED_BLOG_CSS = `
 
       .navbar {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         min-height: var(--header-height);
-        gap: 1rem;
+        gap: 0.5rem 1rem;
       }
 
       .navbar-brand {
@@ -817,9 +818,36 @@ const SHARED_BLOG_CSS = `
         color: var(--text);
       }
 
+      .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 0.6rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      .nav-toggle:hover {
+        background-color: var(--bg-subtle);
+      }
+
+      .nav-menu {
+        display: none;
+        width: 100%;
+        padding: 0.5rem 0 0.75rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .nav-menu.is-open {
+        display: block;
+      }
+
       .nav-list {
         display: flex;
-        align-items: center;
+        flex-direction: column;
         gap: 0.25rem;
         list-style: none;
         margin: 0;
@@ -829,8 +857,8 @@ const SHARED_BLOG_CSS = `
       .nav-link {
         display: inline-flex;
         align-items: center;
-        gap: 0.18rem;
-        padding: 0.4rem 0.65rem;
+        gap: 0.2rem;
+        padding: 0.45rem 0.65rem;
         border-radius: 0.375rem;
         color: var(--text-muted);
         text-decoration: none;
@@ -860,6 +888,7 @@ const SHARED_BLOG_CSS = `
       .nav-dropdown .caret {
         width: 0.85rem;
         height: 0.85rem;
+        margin-left: 0.1rem;
         transition: transform 0.15s ease;
       }
 
@@ -868,10 +897,6 @@ const SHARED_BLOG_CSS = `
       }
 
       .dropdown-menu {
-        position: absolute;
-        right: 0;
-        top: 100%;
-        z-index: 200;
         list-style: none;
         margin: 0.35rem 0 0;
         padding: 0.35rem;
@@ -896,6 +921,32 @@ const SHARED_BLOG_CSS = `
       .dropdown-item[aria-current="page"] {
         background-color: var(--bg-subtle);
         color: var(--text);
+      }
+
+      @media (min-width: 768px) {
+        .nav-toggle {
+          display: none;
+        }
+
+        .nav-menu {
+          display: block;
+          width: auto;
+          padding: 0;
+          border-top: 0;
+        }
+
+        .nav-list {
+          flex-direction: row;
+          align-items: center;
+          gap: 0.25rem;
+        }
+
+        .dropdown-menu {
+          position: absolute;
+          right: 0;
+          top: 100%;
+          z-index: 200;
+        }
       }
 
       .theme-toggle {
@@ -1310,6 +1361,15 @@ const THEME_TOGGLE_SCRIPT = `
           });
         }
 
+        const navToggle = document.querySelector(".nav-toggle");
+        const navMenu = document.getElementById("nav-menu");
+        if (navToggle && navMenu) {
+          navToggle.addEventListener("click", () => {
+            const isOpen = navMenu.classList.toggle("is-open");
+            navToggle.setAttribute("aria-expanded", String(isOpen));
+          });
+        }
+
         const dropdowns = [...document.querySelectorAll(".nav-dropdown")];
         for (const dropdown of dropdowns) {
           dropdown.addEventListener("toggle", () => {
@@ -1609,40 +1669,53 @@ const PROJECT_PAGE_CSS = `
 function renderSharedChrome({ isBlogIndex = false, activeProject = null } = {}) {
   const projectItems = PROJECT_PAGES.map(
     (project) =>
-      `                <li><a class="dropdown-item" href="${escapeHtml(project.path)}"${activeProject === project.slug ? ' aria-current="page"' : ""}>${escapeHtml(project.name)}</a></li>`,
+      `                  <li><a class="dropdown-item" href="${escapeHtml(project.path)}"${activeProject === project.slug ? ' aria-current="page"' : ""}>${escapeHtml(project.name)}</a></li>`,
   ).join("\n");
 
   const header = `    <header class="site-header">
       <nav class="navbar container" aria-label="Primary">
         <a class="navbar-brand" href="/">Sergey Vilgelm</a>
-        <ul class="nav-list">
-          <li><a class="nav-link" href="/blog/"${isBlogIndex ? ' aria-current="page"' : ""}>Blog</a></li>
-          <li>
-            <details class="nav-dropdown">
-              <summary class="nav-link"${activeProject ? ' aria-current="page"' : ""}>
-                Projects
-                <svg class="icon caret" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 10l5 5 5-5H7z" />
-                </svg>
-              </summary>
-              <ul class="dropdown-menu">
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-controls="nav-menu"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
+          </svg>
+        </button>
+        <div class="nav-menu" id="nav-menu">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="/blog/"${isBlogIndex ? ' aria-current="page"' : ""}>Blog</a></li>
+            <li>
+              <details class="nav-dropdown">
+                <summary class="nav-link"${activeProject ? ' aria-current="page"' : ""}>
+                  Projects
+                  <svg class="icon caret" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 10l5 5 5-5H7z" />
+                  </svg>
+                </summary>
+                <ul class="dropdown-menu">
 ${projectItems}
-              </ul>
-            </details>
-          </li>
-          <li><a class="nav-link" href="/#about">About</a></li>
-          <li><a class="nav-link" href="${CV_PAGE_PATH}">CV</a></li>
-          <li>
-            <button class="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
-              <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12.3 4.9c.4-.2.6-.7.5-1.1s-.6-.8-1.1-.8c-4.9.1-8.7 4.1-8.7 9 0 5 4 9 9 9 3.8 0 7.1-2.4 8.4-5.9.2-.4 0-.9-.4-1.2-.4-.3-.9-.2-1.2.1-1 .9-2.3 1.4-3.7 1.4-3.1 0-5.7-2.5-5.7-5.7 0-1.9 1.1-3.8 2.9-4.8z" />
-              </svg>
-              <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42-1.42l1.41 1.42a1 1 0 1 1-1.41 1.41L4.22 5.64zm12.73 12.72a1 1 0 0 1 1.41-1.41l1.42 1.41a1 1 0 1 1-1.42 1.42l-1.41-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM5.64 19.78a1 1 0 0 1-1.42-1.42l1.42-1.41a1 1 0 1 1 1.41 1.41l-1.41 1.42zM18.36 7.05a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41z" />
-              </svg>
-            </button>
-          </li>
-        </ul>
+                </ul>
+              </details>
+            </li>
+            <li><a class="nav-link" href="/#about">About</a></li>
+            <li><a class="nav-link" href="${CV_PAGE_PATH}">CV</a></li>
+            <li>
+              <button class="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">
+                <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12.3 4.9c.4-.2.6-.7.5-1.1s-.6-.8-1.1-.8c-4.9.1-8.7 4.1-8.7 9 0 5 4 9 9 9 3.8 0 7.1-2.4 8.4-5.9.2-.4 0-.9-.4-1.2-.4-.3-.9-.2-1.2.1-1 .9-2.3 1.4-3.7 1.4-3.1 0-5.7-2.5-5.7-5.7 0-1.9 1.1-3.8 2.9-4.8z" />
+                </svg>
+                <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42-1.42l1.41 1.42a1 1 0 1 1-1.41 1.41L4.22 5.64zm12.73 12.72a1 1 0 0 1 1.41-1.41l1.42 1.41a1 1 0 1 1-1.42 1.42l-1.41-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM5.64 19.78a1 1 0 0 1-1.42-1.42l1.42-1.41a1 1 0 1 1 1.41 1.41l-1.41 1.42zM18.36 7.05a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.41z" />
+                </svg>
+              </button>
+            </li>
+          </ul>
+        </div>
       </nav>
     </header>`;
 

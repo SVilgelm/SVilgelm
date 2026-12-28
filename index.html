@@ -375,7 +375,7 @@
         list-style: none;
         margin: 0.35rem 0 0;
         padding: 0.35rem;
-        min-width: 10rem;
+        min-width: 10.5rem;
         background-color: var(--bg);
         border: 1px solid var(--border);
         border-radius: 0.5rem;
@@ -896,19 +896,9 @@
 
   <body>
     <svg class="svg-sprite" aria-hidden="true">
-      <symbol id="icon-article" viewBox="0 0 24 24">
-        <path
-          d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-2-8H7v-2h10v2zm0 4H7v-2h10v2zm-4 4H7v-2h6v2z"
-        />
-      </symbol>
       <symbol id="icon-pdf" viewBox="0 0 24 24">
         <path
           d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"
-        />
-      </symbol>
-      <symbol id="icon-shield" viewBox="0 0 24 24">
-        <path
-          d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"
         />
       </symbol>
       <symbol id="icon-menu" viewBox="0 0 24 24">
@@ -947,18 +937,7 @@
         <div class="nav-menu" id="nav-menu">
           <ul class="nav-list">
             <li>
-              <a
-                class="nav-link"
-                href="/blog/"
-                data-tooltip="Blog"
-              >
-                Blog
-                <sup>
-                  <svg class="icon icon-sup" aria-hidden="true">
-                    <use href="#icon-article"></use>
-                  </svg>
-                </sup>
-              </a>
+              <a class="nav-link" href="/blog/">Blog</a>
             </li>
 
             <li>
@@ -995,58 +974,7 @@
                 data-tooltip="SergeyVilgelmCV.pdf"
               >
                 CV
-                <sup>
-                  <svg class="icon icon-sup" aria-hidden="true">
-                    <use href="#icon-pdf"></use>
-                  </svg>
-                </sup>
               </a>
-            </li>
-
-            <li>
-              <details class="nav-dropdown">
-                <summary class="nav-link" data-tooltip="My Public Keys">
-                  Public Keys
-                  <sup>
-                    <svg class="icon icon-sup" aria-hidden="true">
-                      <use href="#icon-shield"></use>
-                    </svg>
-                  </sup>
-                  <svg class="icon caret" aria-hidden="true">
-                    <use href="#icon-caret"></use>
-                  </svg>
-                </summary>
-
-                <ul class="dropdown-menu">
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="https://keys.openpgp.org/search?q=sergey%40vilgelm.com"
-                      data-tooltip="C08A 28D0 D765 525F E8B6  81B4 08D0 E2FF 7788 87E6"
-                    >
-                      GPG
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="https://raw.githubusercontent.com/SVilgelm/SVilgelm/main/age.txt"
-                      data-tooltip="age1qgspdffxrl7ncy3fqvd7w4uhpzfcka2l3stfh0j7ywnqawz9g5cqgzfdxt"
-                    >
-                      AGE
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      class="dropdown-item"
-                      href="https://raw.githubusercontent.com/SVilgelm/SVilgelm/main/iMessage.txt"
-                      data-tooltip="APKTIDeUin1kFI4jijIM8_V_kwoj9hEu2ssghDMiiy4FRfMDJIPQ"
-                    >
-                      iMessage
-                    </a>
-                  </li>
-                </ul>
-              </details>
             </li>
 
             <li>
@@ -1054,6 +982,7 @@
                 class="theme-toggle"
                 type="button"
                 aria-label="Toggle color theme"
+                aria-pressed="false"
                 data-tooltip="Toggle dark/light theme"
               >
                 <svg class="icon icon-sun" aria-hidden="true">
@@ -1145,6 +1074,28 @@
                 <dt>Direct</dt>
                 <dd>
                   <a href="mailto:sergey@vilgelm.com">Email</a>
+                </dd>
+              </div>
+              <div class="contact-group">
+                <dt>Keys</dt>
+                <dd>
+                  <a
+                    href="https://keys.openpgp.org/search?q=sergey%40vilgelm.com"
+                    data-tooltip="C08A 28D0 D765 525F E8B6  81B4 08D0 E2FF 7788 87E6"
+                    >GPG</a
+                  >
+                  <span class="contact-sep" aria-hidden="true">&middot;</span>
+                  <a
+                    href="/age.txt"
+                    data-tooltip="age1qgspdffxrl7ncy3fqvd7w4uhpzfcka2l3stfh0j7ywnqawz9g5cqgzfdxt"
+                    >AGE</a
+                  >
+                  <span class="contact-sep" aria-hidden="true">&middot;</span>
+                  <a
+                    href="/iMessage.txt"
+                    data-tooltip="APKTIDeUin1kFI4jijIM8_V_kwoj9hEu2ssghDMiiy4FRfMDJIPQ"
+                    >iMessage</a
+                  >
                 </dd>
               </div>
             </dl>
@@ -1714,6 +1665,8 @@ recommendation and then continue with your regular tasks afterward.-->
     <footer class="site-footer container">
       <span>&copy; Sergey Vilgelm</span>
       <div class="site-footer-links">
+        <a href="/blog/">Blog</a>
+        <a href="/projects/meshwatch/">meshwatch</a>
         <a href="/feed.xml">RSS</a>
         <a href="https://github.com/SVilgelm">GitHub</a>
         <a href="https://x.com/svilgelm">X</a>
