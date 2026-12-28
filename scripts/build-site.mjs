@@ -1935,7 +1935,7 @@ cargo build --release --workspace</code></pre>
             If meshwatch saves you time — or your organization exceeds the Small
             Business limit — you can support development with a voluntary
             <strong>$10 one-time</strong> contribution or a
-            <strong>$50 commercial team license</strong> on
+            <strong>$500 commercial team license</strong> on
             <a href="https://github.com/sponsors/SVilgelm?frequency=one-time">GitHub Sponsors</a>.
             Honor system: no license keys, no accounts, and no online checks.
           </p>
