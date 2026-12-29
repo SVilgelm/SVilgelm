@@ -1010,7 +1010,7 @@ const SHARED_BLOG_CSS = `
         list-style: none;
         margin: 0.35rem 0 0;
         padding: 0.35rem;
-        min-width: 10.5rem;
+        min-width: 14.5rem;
         background-color: var(--bg);
         border: 1px solid var(--border);
         border-radius: 0.5rem;
@@ -1026,6 +1026,7 @@ const SHARED_BLOG_CSS = `
         color: var(--text);
         text-decoration: none;
         font-size: 0.95rem;
+        white-space: nowrap;
       }
 
       .dropdown-icon {
@@ -1069,6 +1070,7 @@ const SHARED_BLOG_CSS = `
           position: absolute;
           right: 0;
           top: 100%;
+          width: max-content;
           z-index: 200;
         }
       }
