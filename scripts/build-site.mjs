@@ -44,6 +44,32 @@ const PROJECT_PAGES = [
     shortPath: "/meshwatch/",
     icon: "/assets/projects/meshwatch/icon.png",
   },
+  {
+    slug: "iron-grid",
+    name: "Iron Grid",
+    path: "/projects/iron-grid/",
+    shortPath: "/iron-grid/",
+    icon: "/assets/projects/iron-grid/icon.png",
+  },
+];
+
+export const IRON_GRID_TABS = [
+  {
+    id: "overview",
+    label: "Overview",
+    path: "/projects/iron-grid/",
+    title: "Iron Grid — Tactical Multiplayer Tank Arena",
+    description:
+      "Native Swift & SpriteKit tactical multiplayer tank arena for iPhone, iPad, Mac, and Apple TV. Play online with up to 8 friends via Game Center or Local Wi-Fi, with procedural maps, redesigned tanks, 15s highlight clips, and zero tracking.",
+  },
+  {
+    id: "privacy",
+    label: "Privacy Policy",
+    path: "/projects/iron-grid/privacy/",
+    title: "Privacy Policy & Support — Iron Grid",
+    description:
+      "Privacy policy, data practices, and support contact for Iron Grid on iOS, iPadOS, macOS, and tvOS. Zero personal data collection, zero ads, and zero third-party analytics.",
+  },
 ];
 
 export const MESHWATCH_TABS = [
@@ -2148,11 +2174,15 @@ ${projectItems}
       </nav>
     </header>`;
 
+  const footerProjectLinks = PROJECT_PAGES.map(
+    (project) => `        <a href="${escapeHtml(project.path)}">${escapeHtml(project.name)}</a>`,
+  ).join("\n");
+
   const footer = `    <footer class="site-footer container">
       <span>&copy; Sergey Vilgelm</span>
       <div class="site-footer-links">
         <a href="/blog/">Blog</a>
-        <a href="/projects/meshwatch/">meshwatch</a>
+${footerProjectLinks}
         <a href="/feed.xml">RSS</a>
         <a href="https://github.com/SVilgelm">GitHub</a>
         <a href="https://github.com/sponsors/SVilgelm">Sponsor</a>
@@ -3586,6 +3616,569 @@ export function renderMeshwatchPages(config = DEFAULT_CONFIG) {
   }));
 }
 
+function renderIronGridShell(
+  tabId,
+  bodyHtml,
+  config = DEFAULT_CONFIG,
+  { extraBodyHtml = "", extraScriptHtml = "", jsonLd = null } = {},
+) {
+  const tabIndex = IRON_GRID_TABS.findIndex((t) => t.id === tabId);
+  const tab = IRON_GRID_TABS[tabIndex >= 0 ? tabIndex : 0];
+  const siteUrl = config.siteUrl.replace(/\/+$/, "");
+  const pageUrl = `${siteUrl}${tab.path}`;
+  const heroImageUrl = `${siteUrl}/assets/projects/iron-grid/battle-arena.png`;
+  const isOverview = tab.id === "overview";
+  const { header, footer } = renderSharedChrome({ activeProject: "iron-grid" });
+
+  const tabsHtml = IRON_GRID_TABS.map(
+    (item) =>
+      `          <a class="project-tab" href="${escapeHtml(item.path)}"${item.id === tab.id ? ' aria-current="page"' : ""}>${escapeHtml(item.label)}</a>`,
+  ).join("\n");
+
+  const brandHeading = isOverview
+    ? '<h1 class="page-title">Iron Grid</h1>'
+    : '<p class="project-brand-title"><a href="/projects/iron-grid/">Iron Grid</a></p>';
+
+  const jsonLdTag = jsonLd
+    ? `\n    <script type="application/ld+json">${jsonLd}</script>`
+    : "";
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="${escapeHtml(tab.description)}" />
+    <meta name="author" content="Sergey Vilgelm" />
+    <link rel="canonical" href="${escapeHtml(pageUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sergey Vilgelm" />
+    <meta property="og:title" content="${escapeHtml(tab.title)}" />
+    <meta property="og:description" content="${escapeHtml(tab.description)}" />
+    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    <meta property="og:image" content="${escapeHtml(heroImageUrl)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(tab.title)}" />
+    <meta name="twitter:description" content="${escapeHtml(tab.description)}" />
+    <meta name="twitter:image" content="${escapeHtml(heroImageUrl)}" />
+    <link href="/assets/favicon.ico" rel="shortcut icon" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="${escapeHtml(config.siteTitle)}"
+      href="/feed.xml"
+    />
+    <title>${escapeHtml(tab.title)} — Sergey Vilgelm</title>${jsonLdTag}${THEME_INIT_SCRIPT}
+    <style>${SHARED_BLOG_CSS}${PROJECT_PAGE_CSS}
+    </style>
+  </head>
+  <body>
+${header}
+    <main class="container">
+      <div class="breadcrumb">
+        <a href="/">&larr; Home</a>
+      </div>
+
+      <header class="project-header">
+        <div class="project-title-row">
+          <img
+            class="project-icon"
+            src="/assets/projects/iron-grid/icon.png"
+            alt="Iron Grid app icon"
+            width="56"
+            height="56"
+          />
+          <div>
+            ${brandHeading}
+            <div class="project-badges">
+              <span class="project-badge">v1.0</span>
+              <span class="project-badge">iPhone &bull; iPad &bull; Mac &bull; Apple TV</span>
+              <span class="project-badge">Up to 8 Players</span>
+              <span class="project-badge">Game Center &amp; Local Wi-Fi</span>
+              <span class="project-badge">PS5 / Xbox / Siri Remote</span>
+              <span class="project-badge">Zero Ads &amp; Tracking</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <nav class="project-tabs" aria-label="Iron Grid sections">
+${tabsHtml}
+      </nav>
+
+${bodyHtml}
+    </main>${extraBodyHtml ? `\n${extraBodyHtml}` : ""}
+${footer}${THEME_TOGGLE_SCRIPT}${extraScriptHtml}${VIEW_COUNTER_SCRIPT}
+  </body>
+</html>
+`;
+}
+
+const IRON_GRID_OVERVIEW_BODY_HTML = `      <section class="project-hero">
+        <p class="project-lead">
+          <strong>Iron Grid</strong> is a native Swift &amp; SpriteKit tactical
+          multiplayer tank arena built for iPhone, iPad, Mac, and Apple TV.
+          Squad up with up to 8 friends online via Apple Game Center or over
+          local Wi-Fi with zero dedicated servers — featuring destructible brick
+          and steel fortresses, symmetric procedural maps up to 64&times;64,
+          distinct tank upgrade silhouettes, 15-second highlight clips, and full
+          gamepad, keyboard, touch, and Siri Remote support.
+        </p>
+
+        <div class="project-actions">
+          <a class="btn btn-primary" href="#screenshots">View Screenshots</a>
+          <a class="btn" href="#features">Features</a>
+          <a class="btn" href="#controls">Platforms &amp; Controls</a>
+          <a class="btn" href="/projects/iron-grid/privacy/">Privacy Policy</a>
+          <a class="btn" href="mailto:sergey@vilgelm.com?subject=Iron%20Grid%20Support">Support</a>
+        </div>
+
+        <figure class="shot-figure">
+          <button
+            class="shot-trigger"
+            type="button"
+            data-lightbox-src="/assets/projects/iron-grid/battle-arena.png"
+            data-lightbox-alt="Iron Grid live Co-op Defense battle showing player Valkyrie, Apex, and Striker tanks fighting Scout Dart, Rapid Viper, and Heavy Goliath 4-HP enemies across a destructible procedural arena with tactical minimap"
+          >
+            <img
+              src="/assets/projects/iron-grid/battle-arena.png"
+              alt="Iron Grid live Co-op Defense battle showing player Valkyrie, Apex, and Striker tanks fighting Scout Dart, Rapid Viper, and Heavy Goliath 4-HP enemies across a destructible procedural arena with tactical minimap"
+              width="1520"
+              height="950"
+            />
+          </button>
+          <figcaption>
+            Live Co-op Defense arena with destructible brick &amp; steel cover,
+            forest canopies, water &amp; ice terrain, glowing power-ups,
+            tactical minimap, and wave HUD.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="features" class="project-section">
+        <h2>Key Features</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>Serverless Online &amp; Local Wi-Fi (2&ndash;8 Players)</h3>
+            <p>
+              Invite friends from anywhere using <strong>Apple Game Center</strong>
+              or play peer-to-peer over <strong>Local Wi-Fi</strong>
+              (<code>MultipeerConnectivity</code>). One player acts as the
+              authoritative host — no subscriptions, accounts, or rented game
+              servers required.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Three Modes &amp; Base-at-Bottom View</h3>
+            <p>
+              Play <strong>Co-op Defense</strong> (with configurable Allied Bot
+              Squad Size and optional growing stage maps from 26&times;26 up to
+              52&times;40), <strong>Team Assault</strong> (Blue vs. Red HQ), or
+              <strong>Free-for-All</strong>. Automatic per-player orientation
+              keeps <strong>your own HQ base at the bottom</strong> for every
+              player — even in online Blue vs. Red matches.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>BFS-Verified Procedural Map Generator</h3>
+            <p>
+              Generate balanced, symmetric arenas on the fly in
+              <strong>26&times;26</strong>, <strong>40&times;40</strong>,
+              <strong>52&times;40</strong>, and <strong>64&times;64</strong>
+              sizes — every seed is breadth-first verified so spawns, lanes, and
+              objectives are always cleanly navigable.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Unique Tank Silhouettes &amp; 8 Tactical Power-Ups</h3>
+            <p>
+              Upgrade through four handcrafted pixel-art chassis tiers
+              (<strong>Vanguard</strong>, <strong>Striker</strong>,
+              <strong>Valkyrie</strong> twin cannon, and steel-piercing
+              <strong>Apex</strong> plasma rail) against
+              <strong>Scout Dart</strong>, <strong>Rapid Viper</strong>, and
+              4-HP <strong>Heavy Goliath</strong> enemies, backed by 8 power-ups
+              (Star, Shield, Fortify, Freeze, Artillery, Repair, Amphibious, and
+              Overdrive).
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Universal Apple Support &amp; Full Controller UX</h3>
+            <p>
+              One native app across <strong>iPhone, iPad, Mac, and Apple TV</strong>.
+              Play and navigate every menu seamlessly with touch controls,
+              <strong>PS5 DualSense / Xbox / MFi</strong> controllers, Mac/iPad
+              hardware keyboards, or the <strong>Apple TV Siri Remote</strong>.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>15-Second Highlight Clips &amp; 12 Achievements</h3>
+            <p>
+              Opt in to rolling <strong>15-second ReplayKit highlight clips</strong>
+              that automatically trim out Pause and Match Summary overlays before
+              saving or sharing, plus <strong>12 Game Center achievements</strong>
+              tracked locally and synced with Apple Game Center.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenshots" class="project-section">
+        <h2>Screenshots</h2>
+        <div class="screenshot-grid">
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/iron-grid/lobby-preview.png"
+              data-lightbox-alt="Iron Grid multiplayer lobby showing Co-op Defense, Team Assault, and Free-for-All modes, game speed and AI difficulty settings, 15s Highlight Clips toggle, 4-player squad roster, and live 40x40 procedural map preview"
+            >
+              <img
+                src="/assets/projects/iron-grid/lobby-preview.png"
+                alt="Iron Grid multiplayer lobby showing Co-op Defense, Team Assault, and Free-for-All modes, game speed and AI difficulty settings, 15s Highlight Clips toggle, 4-player squad roster, and live 40x40 procedural map preview"
+                loading="lazy"
+                width="1520"
+                height="950"
+              />
+            </button>
+            <figcaption>
+              Multiplayer &amp; Solo Lobby with live procedural map preview,
+              selectable game speed (0.75&times;&ndash;1.5&times;), AI skill
+              levels, growing stage maps, and opt-in 15-second highlight clips.
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/iron-grid/tanks-showcase.png"
+              data-lightbox-alt="Iron Grid handcrafted 32x32 pixel-art tank showcase displaying Tier 0 Vanguard, Tier 1 Striker, Tier 2 Valkyrie, Tier 3 Apex, Scout Dart, Rapid Viper, and Heavy Goliath 4-HP and 1-HP damage states"
+            >
+              <img
+                src="/assets/projects/iron-grid/tanks-showcase.png"
+                alt="Iron Grid handcrafted 32x32 pixel-art tank showcase displaying Tier 0 Vanguard, Tier 1 Striker, Tier 2 Valkyrie, Tier 3 Apex, Scout Dart, Rapid Viper, and Heavy Goliath 4-HP and 1-HP damage states"
+                loading="lazy"
+                width="1230"
+                height="742"
+              />
+            </button>
+            <figcaption>
+              Handcrafted 32&times;32 pixel-art tank roster: four player upgrade
+              tiers (Vanguard, Striker, Valkyrie, Apex) and distinct enemy
+              classes (Scout Dart, Rapid Viper, and multi-HP Heavy Goliath).
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/iron-grid/home-screen.png"
+              data-lightbox-alt="Iron Grid home screen showing Game Center connection status, achievements progress card, Play Online With Friends, Host Wi-Fi, Join Wi-Fi, and Solo &amp; AI Bots modes"
+            >
+              <img
+                src="/assets/projects/iron-grid/home-screen.png"
+                alt="Iron Grid home screen showing Game Center connection status, achievements progress card, Play Online With Friends, Host Wi-Fi, Join Wi-Fi, and Solo &amp; AI Bots modes"
+                loading="lazy"
+                width="1520"
+                height="950"
+              />
+            </button>
+            <figcaption>
+              Home menu supporting instant Game Center matchmaking, local Wi-Fi
+              hosting/joining, offline Solo &amp; AI Bot matches, and full
+              controller navigation.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="controls" class="project-section">
+        <h2>Platforms &amp; Controls</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Input / Platform</th>
+                <th>Move &amp; Aim</th>
+                <th>Fire</th>
+                <th>Camera Zoom / Menu</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>iPhone &amp; iPad (Touch)</strong></td>
+                <td>Left thumb virtual stick / D-pad</td>
+                <td>Right thumb Fire button</td>
+                <td>Top HUD Zoom (<code>WIDE</code> / <code>STD</code> / <code>CLOSE</code>) &amp; Pause</td>
+              </tr>
+              <tr>
+                <td><strong>PS5 / Xbox / MFi Controller</strong></td>
+                <td>Left Stick or D-pad (in-game &amp; menus)</td>
+                <td><code>&times;</code> / <code>A</code> or <code>R2</code> / <code>RT</code></td>
+                <td><code>L1</code> / <code>R1</code> / <code>&triangle;</code> Zoom &middot; <code>Options</code> Pause</td>
+              </tr>
+              <tr>
+                <td><strong>Mac &amp; iPad Keyboard</strong></td>
+                <td><code>WASD</code> or Arrow Keys</td>
+                <td><code>Space</code></td>
+                <td><code>Z</code> Zoom &middot; <code>Esc</code> Pause</td>
+              </tr>
+              <tr>
+                <td><strong>Apple TV Siri Remote</strong></td>
+                <td>Hold sideways (Pad Left) &mdash; slide left thumb on pad</td>
+                <td>Right thumb <code>Play/Pause</code> or Center Click</td>
+                <td><code>Back</code> Pause &amp; Zoom</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="editions" class="project-section">
+        <h2>Free Starter &amp; Full Edition</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>Free Starter (Included)</h3>
+            <p>
+              Download and play for free: Solo <strong>Co-op Defense</strong> on
+              <strong>Outpost Grid</strong> (26&times;26, Squad Size up to 2),
+              <strong>2-player Online</strong> via Game Center (you + 1 friend),
+              <strong>15-second Highlight Clips</strong>, 12 Achievements, and
+              full Touch, Controller, Keyboard &amp; Siri Remote support.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Full Edition (One-Time Unlock)</h3>
+            <p>
+              One-time App Store purchase (no subscription, with
+              <strong>Family Sharing</strong> across iPhone, iPad, Mac &amp;
+              Apple TV) unlocking <strong>Local Wi-Fi</strong> Host &amp; Join,
+              <strong>3&ndash;8 player</strong> online &amp; squad sizes,
+              <strong>Team Assault</strong> &amp; <strong>Free-for-All</strong>,
+              all preset arenas, Growing Stage Maps, and the
+              <strong>Procedural Map Generator</strong> up to 64&times;64.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy" class="project-section">
+        <h2>Privacy Disclaimer</h2>
+        <div class="license-box">
+          <p>
+            <strong>Iron Grid collects zero personal data.</strong> There are no
+            accounts to create, no third-party analytics, no advertising SDKs,
+            and no tracking of any kind.
+          </p>
+          <p>
+            Online multiplayer and achievements run exclusively through
+            <strong>Apple Game Center</strong>, local Wi-Fi matches communicate
+            strictly peer-to-peer on your local network via
+            <code>MultipeerConnectivity</code>, and optional 15-second highlight
+            clips use <strong>Apple ReplayKit</strong> locally on your device
+            only when you explicitly opt in (with microphone capture disabled).
+          </p>
+          <p>
+            Read the complete
+            <a href="/projects/iron-grid/privacy/">Iron Grid Privacy Policy &amp; Support</a>
+            page or reach out at
+            <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
+          </p>
+        </div>
+      </section>`;
+
+const IRON_GRID_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="project-section doc-lead-section">
+        <h1>Privacy Policy &amp; Support</h1>
+        <p>
+          <strong>Effective Date:</strong> December 28, 2026 &middot;
+          <strong>Developer:</strong> Sergey Vilgelm (<code>com.svtools.irongrid</code>)
+        </p>
+
+        <div class="docs-callout">
+          <p>
+            <strong>Summary:</strong> Iron Grid does not collect, sell, rent, or
+            transmit any personal data. The game contains no advertisements, no
+            third-party analytics, no crash-reporting SDKs, and no behavioral
+            tracking.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>1. Data We Do Not Collect</h3>
+          <p>
+            Iron Grid does not operate any backend servers and does not collect
+            personal information such as your name, email address, location,
+            contacts, advertising identifiers (IDFA), usage telemetry, or device
+            fingerprints.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>2. Apple Game Center (Online Multiplayer &amp; Achievements)</h3>
+          <p>
+            When you choose to play online with friends or sync achievements,
+            Iron Grid uses Apple&rsquo;s <strong>GameKit / Game Center</strong>
+            framework. Your Game Center display name and match connection are
+            managed directly by Apple under
+            <a href="https://www.apple.com/legal/privacy/">Apple&rsquo;s Privacy Policy</a>.
+            Iron Grid only uses your Game Center display name in-memory during
+            active matches to label your tank and never stores or sends it to
+            any third-party server.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>3. Local Wi-Fi Multiplayer</h3>
+          <p>
+            When hosting or joining a local match, Iron Grid requests macOS/iOS
+            Local Network permission to discover nearby players over your local
+            Wi-Fi network using Apple&rsquo;s <code>MultipeerConnectivity</code>
+            framework (Bonjour service <code>_irongrid-lan</code>). Match state
+            is exchanged strictly peer-to-peer between participating devices on
+            your local network and never leaves your network.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>4. Optional 15-Second Highlight Clips (ReplayKit &amp; Photos)</h3>
+          <p>
+            Highlight clip buffering is <strong>disabled by default</strong> and
+            only runs when you explicitly enable it in the Lobby. When enabled,
+            Iron Grid uses Apple&rsquo;s <strong>ReplayKit</strong> framework to
+            maintain a local rolling 15-second video buffer of gameplay with
+            microphone capture disabled. Exported clips are saved strictly on
+            your own device inside the app&rsquo;s local storage and are only
+            shared or saved to your Photos library if you explicitly choose to
+            do so via the system Share Sheet.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>5. In-App Purchases (Apple StoreKit 2)</h3>
+          <p>
+            The optional one-time <strong>Iron Grid Full Edition</strong> unlock
+            is processed entirely by Apple through <strong>StoreKit 2</strong>.
+            Iron Grid verifies signed Apple entitlements on-device and never
+            sees, receives, or stores your payment details or Apple Account
+            information.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>6. On-Device Preferences &amp; Progress</h3>
+          <p>
+            Game settings (such as highlight clip preference) and offline
+            achievement progress are stored locally on your device via standard
+            Apple <code>UserDefaults</code> / app storage. Deleting the app
+            removes this local data from your device.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>7. Children&rsquo;s Privacy</h3>
+          <p>
+            Iron Grid is rated 4+ and safe for all ages. Because Iron Grid does
+            not collect any personal information from any user, it does not
+            knowingly collect personal information from children under 13 (or
+            the applicable minimum age in your jurisdiction).
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>8. Changes to This Policy &amp; Support Contact</h3>
+          <p>
+            If Iron Grid&rsquo;s privacy practices ever change in a future
+            update, this page will be updated with a new effective date before
+            the update is released.
+          </p>
+          <p>
+            For technical support, bug reports, or privacy questions, contact
+            <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
+          </p>
+        </div>
+      </section>`;
+
+const IRON_GRID_OVERVIEW_EXTRA_SCRIPT = `
+    <script>
+      (() => {
+        const dialog = document.querySelector("dialog.lightbox");
+        if (!dialog) return;
+        const img = dialog.querySelector("img");
+        const caption = dialog.querySelector(".lightbox-caption");
+        const closeBtn = dialog.querySelector(".lightbox-close");
+        for (const trigger of document.querySelectorAll("[data-lightbox-src]")) {
+          trigger.addEventListener("click", () => {
+            img.src = trigger.dataset.lightboxSrc;
+            img.alt = trigger.dataset.lightboxAlt || "";
+            const figCaption = trigger.closest("figure")?.querySelector("figcaption");
+            caption.textContent = figCaption ? figCaption.textContent.trim() : img.alt;
+            dialog.showModal();
+          });
+        }
+        closeBtn?.addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      })();
+    </script>`;
+
+const IRON_GRID_TAB_BODIES = {
+  overview: IRON_GRID_OVERVIEW_BODY_HTML,
+  privacy: IRON_GRID_PRIVACY_BODY_HTML,
+};
+
+export function renderIronGridTabPageHtml(tabId, config = DEFAULT_CONFIG) {
+  const bodyHtml = IRON_GRID_TAB_BODIES[tabId];
+  if (!bodyHtml) {
+    throw new Error(`Unknown Iron Grid tab: ${tabId}`);
+  }
+  if (tabId === "overview") {
+    const siteUrl = config.siteUrl.replace(/\/+$/, "");
+    const pageUrl = `${siteUrl}/projects/iron-grid/`;
+    const heroImageUrl = `${siteUrl}/assets/projects/iron-grid/battle-arena.png`;
+    const tab = IRON_GRID_TABS[0];
+    const jsonLd = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      name: "Iron Grid",
+      applicationCategory: "Game",
+      gamePlatform: ["iOS", "iPadOS", "macOS", "tvOS"],
+      operatingSystem: "iOS, iPadOS, macOS, tvOS",
+      playMode: ["SinglePlayer", "CoOp", "MultiPlayer"],
+      url: pageUrl,
+      image: heroImageUrl,
+      description: tab.description,
+      author: {
+        "@type": "Person",
+        name: "Sergey Vilgelm",
+        url: `${siteUrl}/`,
+      },
+    }).replaceAll("<", "\\u003c");
+
+    return renderIronGridShell("overview", bodyHtml, config, {
+      extraBodyHtml: MESHWATCH_OVERVIEW_EXTRA_BODY,
+      extraScriptHtml: IRON_GRID_OVERVIEW_EXTRA_SCRIPT,
+      jsonLd,
+    });
+  }
+
+  return renderIronGridShell(tabId, bodyHtml, config);
+}
+
+export function renderIronGridPageHtml(config = DEFAULT_CONFIG) {
+  return renderIronGridTabPageHtml("overview", config);
+}
+
+export function renderIronGridPages(config = DEFAULT_CONFIG) {
+  return IRON_GRID_TABS.map((tab) => ({
+    ...tab,
+    html: renderIronGridTabPageHtml(tab.id, config),
+  }));
+}
+
 export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
   const title = escapeHtml(post.title);
   const postUrl = getPostUrl(post, config);
@@ -3996,6 +4589,11 @@ export function generateSitemapXml(posts, config = DEFAULT_CONFIG) {
       changefreq: "monthly",
       priority: "0.80",
     })),
+    ...IRON_GRID_TABS.filter((tab) => tab.id !== "overview").map((tab) => ({
+      loc: `${siteUrl}${tab.path}`,
+      changefreq: "monthly",
+      priority: "0.80",
+    })),
     { loc: `${siteUrl}/feed.xml`, changefreq: "weekly", priority: "0.80" },
     {
       loc: `${siteUrl}/SergeyVilgelmCV.pdf`,
@@ -4400,6 +4998,22 @@ export async function buildSite({
   fs.writeFileSync(
     path.join(meshwatchShortDir, "index.html"),
     renderRedirectHtml("/projects/meshwatch/"),
+    "utf8",
+  );
+
+  // Write dedicated Iron Grid pages (/projects/iron-grid/* tabs + /iron-grid/ redirect)
+  for (const page of renderIronGridPages(config)) {
+    const relDir = page.path.replace(/^\/+|\/+$/g, "");
+    const pageDir = path.join(resolvedOutDir, relDir);
+    fs.mkdirSync(pageDir, { recursive: true });
+    fs.writeFileSync(path.join(pageDir, "index.html"), page.html, "utf8");
+  }
+
+  const ironGridShortDir = path.join(resolvedOutDir, "iron-grid");
+  fs.mkdirSync(ironGridShortDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(ironGridShortDir, "index.html"),
+    renderRedirectHtml("/projects/iron-grid/"),
     "utf8",
   );
 

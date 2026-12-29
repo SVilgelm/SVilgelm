@@ -22,6 +22,8 @@ import {
   renderArticlesHtml,
   renderBlogIndexPageHtml,
   renderCvRedirectHtml,
+  renderIronGridPageHtml,
+  renderIronGridTabPageHtml,
   renderMeshwatchPageHtml,
   renderMeshwatchTabPageHtml,
   renderPostPageHtml,
@@ -355,6 +357,53 @@ test("renderMeshwatchPageHtml and docs tab pages split overview and CLI/config/v
   assert.match(mcp, /diff_assets/);
 });
 
+test("renderIronGridPageHtml and privacy tab render overview, screenshots, and privacy policy", () => {
+  const overview = renderIronGridPageHtml();
+  assert.match(
+    overview,
+    /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/iron-grid\/" \/>/,
+  );
+  assert.match(
+    overview,
+    /<meta property="og:image" content="https:\/\/vilgelm\.com\/assets\/projects\/iron-grid\/battle-arena\.png" \/>/,
+  );
+  assert.match(overview, /"@type":"VideoGame"/);
+  assert.match(overview, /<h1 class="page-title">Iron Grid<\/h1>/);
+  assert.match(overview, /\/assets\/projects\/iron-grid\/battle-arena\.png/);
+  assert.match(overview, /\/assets\/projects\/iron-grid\/lobby-preview\.png/);
+  assert.match(overview, /\/assets\/projects\/iron-grid\/tanks-showcase\.png/);
+  assert.match(overview, /\/assets\/projects\/iron-grid\/home-screen\.png/);
+  assert.match(overview, /Privacy Disclaimer/);
+  assert.match(overview, /Iron Grid collects zero personal data/);
+  assert.match(
+    overview,
+    /class="project-tab" href="\/projects\/iron-grid\/" aria-current="page">Overview<\/a>/,
+  );
+  assert.match(
+    overview,
+    /class="project-tab" href="\/projects\/iron-grid\/privacy\/">Privacy Policy<\/a>/,
+  );
+  assert.match(
+    overview,
+    /href="\/projects\/iron-grid\/" aria-current="page"><img class="dropdown-icon" src="\/assets\/projects\/iron-grid\/icon\.png" alt="" width="20" height="20" \/>Iron Grid<\/a>/,
+  );
+
+  const privacy = renderIronGridTabPageHtml("privacy");
+  assert.match(
+    privacy,
+    /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/iron-grid\/privacy\/" \/>/,
+  );
+  assert.match(
+    privacy,
+    /class="project-tab" href="\/projects\/iron-grid\/privacy\/" aria-current="page">Privacy Policy<\/a>/,
+  );
+  assert.match(privacy, /id="privacy-policy"/);
+  assert.match(privacy, /Apple Game Center/);
+  assert.match(privacy, /MultipeerConnectivity/);
+  assert.match(privacy, /ReplayKit/);
+  assert.match(privacy, /sergey@vilgelm\.com/);
+});
+
 test("renderCvRedirectHtml tracks /cv view and redirects to /SergeyVilgelmCV.pdf", () => {
   const html = renderCvRedirectHtml();
   assert.match(
@@ -541,7 +590,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.equal(summary.homepagePosts, 3);
     assert.equal(summary.postPages, 4);
     assert.equal(summary.tagPages, 2);
-    assert.equal(summary.projectPages, 1);
+    assert.equal(summary.projectPages, 2);
     assert.equal(summary.feedPosts, 4);
     assert.equal(summary.pinnedProjects, 1);
 
@@ -567,6 +616,8 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     );
     assert.match(builtIndex, /href="\/projects\/meshwatch\/"/);
     assert.match(builtIndex, /class="dropdown-icon"[\s\S]*src="\/assets\/projects\/meshwatch\/icon\.png"/);
+    assert.match(builtIndex, /href="\/projects\/iron-grid\/"/);
+    assert.match(builtIndex, /class="dropdown-icon"[\s\S]*src="\/assets\/projects\/iron-grid\/icon\.png"/);
     assert.match(builtIndex, /class="nav-sponsor"[\s\S]*href="https:\/\/github\.com\/sponsors\/SVilgelm"/);
     assert.doesNotMatch(builtIndex, /Public Keys/);
     assert.match(builtIndex, /<dt>Keys<\/dt>/);
@@ -615,6 +666,8 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/config\/<\/loc>/);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/viewer\/<\/loc>/);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/mcp\/<\/loc>/);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/iron-grid\/<\/loc>/);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/iron-grid\/privacy\/<\/loc>/);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/4-article-4\//);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/tag\/rust\/<\/loc>/);
 
@@ -640,6 +693,39 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       ),
       true,
     );
+
+    // /projects/iron-grid/* pages, /iron-grid/ redirect, and screenshot assets
+    const ironGridPage = fs.readFileSync(
+      path.join(tmpOut, "projects", "iron-grid", "index.html"),
+      "utf8",
+    );
+    assert.match(ironGridPage, /<h1 class="page-title">Iron Grid<\/h1>/);
+    assert.match(ironGridPage, /battle-arena\.png/);
+    assert.match(ironGridPage, /Privacy Disclaimer/);
+    const ironGridPrivacy = fs.readFileSync(
+      path.join(tmpOut, "projects", "iron-grid", "privacy", "index.html"),
+      "utf8",
+    );
+    assert.match(ironGridPrivacy, /Privacy Policy &amp; Support/);
+    const ironGridRedirect = fs.readFileSync(
+      path.join(tmpOut, "iron-grid", "index.html"),
+      "utf8",
+    );
+    assert.match(ironGridRedirect, /url=\/projects\/iron-grid\//);
+    for (const asset of [
+      "icon.png",
+      "battle-arena.png",
+      "lobby-preview.png",
+      "tanks-showcase.png",
+      "home-screen.png",
+    ]) {
+      assert.equal(
+        fs.existsSync(
+          path.join(tmpOut, "assets", "projects", "iron-grid", asset),
+        ),
+        true,
+      );
+    }
 
     const rustTagPage = fs.readFileSync(
       path.join(tmpOut, "blog", "tag", "rust", "index.html"),
