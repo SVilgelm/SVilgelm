@@ -368,13 +368,13 @@ test("renderIronGridPageHtml and privacy tab render overview, screenshots, and p
     /<meta property="og:image" content="https:\/\/vilgelm\.com\/assets\/projects\/iron-grid\/battle-arena\.png" \/>/,
   );
   assert.match(overview, /"@type":"VideoGame"/);
-  assert.match(overview, /<h1 class="page-title">Iron Grid<\/h1>/);
+  assert.match(overview, /<h1 class="page-title">Iron Grid: Tank Arena<\/h1>/);
   assert.match(overview, /\/assets\/projects\/iron-grid\/battle-arena\.png/);
   assert.match(overview, /\/assets\/projects\/iron-grid\/lobby-preview\.png/);
   assert.match(overview, /\/assets\/projects\/iron-grid\/tanks-showcase\.png/);
   assert.match(overview, /\/assets\/projects\/iron-grid\/home-screen\.png/);
   assert.match(overview, /Privacy Disclaimer/);
-  assert.match(overview, /Iron Grid collects zero personal data/);
+  assert.match(overview, /Iron Grid: Tank Arena collects zero personal data/);
   assert.match(
     overview,
     /class="project-tab" href="\/projects\/iron-grid\/" aria-current="page">Overview<\/a>/,
@@ -385,7 +385,7 @@ test("renderIronGridPageHtml and privacy tab render overview, screenshots, and p
   );
   assert.match(
     overview,
-    /href="\/projects\/iron-grid\/" aria-current="page"><img class="dropdown-icon" src="\/assets\/projects\/iron-grid\/icon\.png" alt="" width="20" height="20" \/>Iron Grid<\/a>/,
+    /href="\/projects\/iron-grid\/" aria-current="page"><img class="dropdown-icon" src="\/assets\/projects\/iron-grid\/icon\.png" alt="" width="20" height="20" \/>Iron Grid: Tank Arena<\/a>/,
   );
 
   const privacy = renderIronGridTabPageHtml("privacy");
@@ -699,7 +699,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       path.join(tmpOut, "projects", "iron-grid", "index.html"),
       "utf8",
     );
-    assert.match(ironGridPage, /<h1 class="page-title">Iron Grid<\/h1>/);
+    assert.match(ironGridPage, /<h1 class="page-title">Iron Grid: Tank Arena<\/h1>/);
     assert.match(ironGridPage, /battle-arena\.png/);
     assert.match(ironGridPage, /Privacy Disclaimer/);
     const ironGridPrivacy = fs.readFileSync(

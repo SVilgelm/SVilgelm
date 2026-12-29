@@ -46,7 +46,7 @@ const PROJECT_PAGES = [
   },
   {
     slug: "iron-grid",
-    name: "Iron Grid",
+    name: "Iron Grid: Tank Arena",
     path: "/projects/iron-grid/",
     shortPath: "/iron-grid/",
     icon: "/assets/projects/iron-grid/icon.png",
@@ -58,17 +58,17 @@ export const IRON_GRID_TABS = [
     id: "overview",
     label: "Overview",
     path: "/projects/iron-grid/",
-    title: "Iron Grid — Tactical Multiplayer Tank Arena",
+    title: "Iron Grid: Tank Arena — Tactical Multiplayer Tank Game",
     description:
-      "Native Swift & SpriteKit tactical multiplayer tank arena for iPhone, iPad, Mac, and Apple TV. Play online with up to 8 friends via Game Center or Local Wi-Fi, with procedural maps, redesigned tanks, 15s highlight clips, and zero tracking.",
+      "Iron Grid: Tank Arena is a native Swift & SpriteKit tactical multiplayer tank arena for iPhone, iPad, Mac, and Apple TV. Play online with up to 8 friends via Game Center or Local Wi-Fi, with procedural maps, redesigned tanks, 15s highlight clips, and zero tracking.",
   },
   {
     id: "privacy",
     label: "Privacy Policy",
     path: "/projects/iron-grid/privacy/",
-    title: "Privacy Policy & Support — Iron Grid",
+    title: "Privacy Policy & Support — Iron Grid: Tank Arena",
     description:
-      "Privacy policy, data practices, and support contact for Iron Grid on iOS, iPadOS, macOS, and tvOS. Zero personal data collection, zero ads, and zero third-party analytics.",
+      "Privacy policy, data practices, and support contact for Iron Grid: Tank Arena on iOS, iPadOS, macOS, and tvOS. Zero personal data collection, zero ads, and zero third-party analytics.",
   },
 ];
 
@@ -3636,8 +3636,8 @@ function renderIronGridShell(
   ).join("\n");
 
   const brandHeading = isOverview
-    ? '<h1 class="page-title">Iron Grid</h1>'
-    : '<p class="project-brand-title"><a href="/projects/iron-grid/">Iron Grid</a></p>';
+    ? '<h1 class="page-title">Iron Grid: Tank Arena</h1>'
+    : '<p class="project-brand-title"><a href="/projects/iron-grid/">Iron Grid: Tank Arena</a></p>';
 
   const jsonLdTag = jsonLd
     ? `\n    <script type="application/ld+json">${jsonLd}</script>`
@@ -3685,7 +3685,7 @@ ${header}
           <img
             class="project-icon"
             src="/assets/projects/iron-grid/icon.png"
-            alt="Iron Grid app icon"
+            alt="Iron Grid: Tank Arena app icon"
             width="56"
             height="56"
           />
@@ -3717,7 +3717,7 @@ ${footer}${THEME_TOGGLE_SCRIPT}${extraScriptHtml}${VIEW_COUNTER_SCRIPT}
 
 const IRON_GRID_OVERVIEW_BODY_HTML = `      <section class="project-hero">
         <p class="project-lead">
-          <strong>Iron Grid</strong> is a native Swift &amp; SpriteKit tactical
+          <strong>Iron Grid: Tank Arena</strong> is a native Swift &amp; SpriteKit tactical
           multiplayer tank arena built for iPhone, iPad, Mac, and Apple TV.
           Squad up with up to 8 friends online via Apple Game Center or over
           local Wi-Fi with zero dedicated servers — featuring destructible brick
@@ -3969,7 +3969,7 @@ const IRON_GRID_OVERVIEW_BODY_HTML = `      <section class="project-hero">
         <h2>Privacy Disclaimer</h2>
         <div class="license-box">
           <p>
-            <strong>Iron Grid collects zero personal data.</strong> There are no
+            <strong>Iron Grid: Tank Arena collects zero personal data.</strong> There are no
             accounts to create, no third-party analytics, no advertising SDKs,
             and no tracking of any kind.
           </p>
@@ -3983,7 +3983,7 @@ const IRON_GRID_OVERVIEW_BODY_HTML = `      <section class="project-hero">
           </p>
           <p>
             Read the complete
-            <a href="/projects/iron-grid/privacy/">Iron Grid Privacy Policy &amp; Support</a>
+            <a href="/projects/iron-grid/privacy/">Iron Grid: Tank Arena Privacy Policy &amp; Support</a>
             page or reach out at
             <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
           </p>
@@ -3999,7 +3999,7 @@ const IRON_GRID_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="p
 
         <div class="docs-callout">
           <p>
-            <strong>Summary:</strong> Iron Grid does not collect, sell, rent, or
+            <strong>Summary:</strong> Iron Grid: Tank Arena does not collect, sell, rent, or
             transmit any personal data. The game contains no advertisements, no
             third-party analytics, no crash-reporting SDKs, and no behavioral
             tracking.
@@ -4059,7 +4059,7 @@ const IRON_GRID_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="p
         <div class="doc-subsection">
           <h3>5. In-App Purchases (Apple StoreKit 2)</h3>
           <p>
-            The optional one-time <strong>Iron Grid Full Edition</strong> unlock
+            The optional one-time <strong>Iron Grid: Tank Arena Full Edition</strong> unlock
             is processed entirely by Apple through <strong>StoreKit 2</strong>.
             Iron Grid verifies signed Apple entitlements on-device and never
             sees, receives, or stores your payment details or Apple Account
@@ -4143,7 +4143,7 @@ export function renderIronGridTabPageHtml(tabId, config = DEFAULT_CONFIG) {
     const jsonLd = JSON.stringify({
       "@context": "https://schema.org",
       "@type": "VideoGame",
-      name: "Iron Grid",
+      name: "Iron Grid: Tank Arena",
       applicationCategory: "Game",
       gamePlatform: ["iOS", "iPadOS", "macOS", "tvOS"],
       operatingSystem: "iOS, iPadOS, macOS, tvOS",
