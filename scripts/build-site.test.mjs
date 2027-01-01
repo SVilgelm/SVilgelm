@@ -368,6 +368,7 @@ test("renderIronGridPageHtml and privacy tab render overview, screenshots, and p
     /<meta property="og:image" content="https:\/\/vilgelm\.com\/assets\/projects\/iron-grid\/battle-arena\.png" \/>/,
   );
   assert.match(overview, /"@type":"VideoGame"/);
+  assert.match(overview, /https:\/\/apps\.apple\.com\/app\/iron-grid-tank-arena\/id6853789990/);
   assert.match(overview, /<h1 class="page-title">Iron Grid: Tank Arena<\/h1>/);
   assert.match(overview, /\/assets\/projects\/iron-grid\/battle-arena\.png/);
   assert.match(overview, /\/assets\/projects\/iron-grid\/lobby-preview\.png/);

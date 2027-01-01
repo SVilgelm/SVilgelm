@@ -3729,7 +3729,13 @@ const IRON_GRID_OVERVIEW_BODY_HTML = `      <section class="project-hero">
         </p>
 
         <div class="project-actions">
-          <a class="btn btn-primary" href="#screenshots">View Screenshots</a>
+          <a
+            class="btn btn-primary"
+            href="https://apps.apple.com/app/iron-grid-tank-arena/id6853789990"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Download on the App Store</a>
+          <a class="btn" href="#screenshots">View Screenshots</a>
           <a class="btn" href="#features">Features</a>
           <a class="btn" href="#controls">Platforms &amp; Controls</a>
           <a class="btn" href="/projects/iron-grid/privacy/">Privacy Policy</a>
@@ -4151,6 +4157,8 @@ export function renderIronGridTabPageHtml(tabId, config = DEFAULT_CONFIG) {
       operatingSystem: "iOS, iPadOS, macOS, tvOS",
       playMode: ["SinglePlayer", "CoOp", "MultiPlayer"],
       url: pageUrl,
+      installUrl: "https://apps.apple.com/app/iron-grid-tank-arena/id6853789990",
+      downloadUrl: "https://apps.apple.com/app/iron-grid-tank-arena/id6853789990",
       image: heroImageUrl,
       description: tab.description,
       author: {
