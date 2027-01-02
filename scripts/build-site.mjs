@@ -3761,6 +3761,12 @@ const IRON_GRID_OVERVIEW_BODY_HTML = `      <section class="project-hero">
             target="_blank"
             rel="noopener noreferrer"
           >Download on the App Store</a>
+          <a
+            class="btn"
+            href="https://github.com/orgs/sv-orbital/discussions/categories/iron-grid"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Community Forum</a>
           <a class="btn" href="#screenshots">View Screenshots</a>
           <a class="btn" href="#features">Features</a>
           <a class="btn" href="#controls">Platforms &amp; Controls</a>
@@ -4018,7 +4024,13 @@ const IRON_GRID_OVERVIEW_BODY_HTML = `      <section class="project-hero">
           <p>
             Read the complete
             <a href="/projects/iron-grid/privacy/">Iron Grid: Tank Arena Privacy Policy &amp; Support</a>
-            page or reach out at
+            page, join the
+            <a
+              href="https://github.com/orgs/sv-orbital/discussions/categories/iron-grid"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Iron Grid Community Forum</a>,
+            or reach out at
             <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
           </p>
         </div>
@@ -4129,7 +4141,14 @@ const IRON_GRID_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="p
             the update is released.
           </p>
           <p>
-            For technical support, bug reports, or privacy questions, contact
+            For technical support, bug reports, feature requests, or privacy
+            questions, post in the
+            <a
+              href="https://github.com/orgs/sv-orbital/discussions/categories/iron-grid"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Iron Grid Community Forum</a>
+            or email
             <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
           </p>
         </div>
@@ -4337,6 +4356,12 @@ const IRON_PULSE_OVERVIEW_BODY_HTML = `      <section class="project-hero">
           <a class="btn" href="#features">Features</a>
           <a class="btn" href="#controls">Platforms &amp; Controls</a>
           <a class="btn" href="/projects/iron-pulse/privacy/">Privacy Policy</a>
+          <a
+            class="btn"
+            href="https://github.com/orgs/sv-orbital/discussions/categories/iron-pulse"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Community Forum</a>
           <a class="btn" href="mailto:sergey@vilgelm.com?subject=Iron%20Pulse%20Support">Support</a>
         </div>
 
@@ -4612,7 +4637,12 @@ const IRON_PULSE_OVERVIEW_BODY_HTML = `      <section class="project-hero">
           <p>
             Read the complete
             <a href="/projects/iron-pulse/privacy/">Iron Pulse: Run &amp; Gun Privacy Policy &amp; Support</a>
-            page or reach out at
+            page, join the
+            <a
+              href="https://github.com/orgs/sv-orbital/discussions/categories/iron-pulse"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Iron Pulse Community Forum</a>, or reach out at
             <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
           </p>
         </div>
@@ -4724,7 +4754,14 @@ const IRON_PULSE_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="
             the update is released.
           </p>
           <p>
-            For technical support, bug reports, or privacy questions, contact
+            For technical support, bug reports, feature requests, or privacy
+            questions, post in the
+            <a
+              href="https://github.com/orgs/sv-orbital/discussions/categories/iron-pulse"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Iron Pulse Community Forum</a>
+            or email
             <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
           </p>
         </div>

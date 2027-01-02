@@ -371,6 +371,7 @@ test("renderIronGridPageHtml and privacy tab render overview, screenshots, and p
   );
   assert.match(overview, /"@type":"VideoGame"/);
   assert.match(overview, /https:\/\/apps\.apple\.com\/app\/iron-grid-tank-arena\/id6853789990/);
+  assert.match(overview, /https:\/\/github\.com\/orgs\/sv-orbital\/discussions\/categories\/iron-grid/);
   assert.match(overview, /<h1 class="page-title">Iron Grid: Tank Arena<\/h1>/);
   assert.match(overview, /\/assets\/projects\/iron-grid\/battle-arena\.png/);
   assert.match(overview, /\/assets\/projects\/iron-grid\/lobby-preview\.png/);
@@ -400,6 +401,7 @@ test("renderIronGridPageHtml and privacy tab render overview, screenshots, and p
     privacy,
     /class="project-tab" href="\/projects\/iron-grid\/privacy\/" aria-current="page">Privacy Policy<\/a>/,
   );
+  assert.match(privacy, /https:\/\/github\.com\/orgs\/sv-orbital\/discussions\/categories\/iron-grid/);
   assert.match(privacy, /id="privacy-policy"/);
   assert.match(privacy, /Apple Game Center/);
   assert.match(privacy, /MultipeerConnectivity/);
@@ -419,6 +421,7 @@ test("renderIronPulsePageHtml and privacy tab render overview, screenshots, and 
   );
   assert.match(overview, /"@type":"VideoGame"/);
   assert.match(overview, /https:\/\/apps\.apple\.com\/app\/iron-pulse-run-gun\/id6855280068/);
+  assert.match(overview, /https:\/\/github\.com\/orgs\/sv-orbital\/discussions\/categories\/iron-pulse/);
   assert.match(overview, /<h1 class="page-title">Iron Pulse: Run &amp; Gun<\/h1>/);
   assert.match(overview, /\/assets\/projects\/iron-pulse\/canyon-boss\.png/);
   assert.match(overview, /\/assets\/projects\/iron-pulse\/bunker-3d-boss\.png/);
@@ -453,6 +456,7 @@ test("renderIronPulsePageHtml and privacy tab render overview, screenshots, and 
   assert.match(privacy, /Apple Game Center/);
   assert.match(privacy, /MultipeerConnectivity/);
   assert.match(privacy, /ReplayKit/);
+  assert.match(privacy, /https:\/\/github\.com\/orgs\/sv-orbital\/discussions\/categories\/iron-pulse/);
   assert.match(privacy, /sergey@vilgelm\.com/);
 });
 
