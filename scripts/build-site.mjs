@@ -51,6 +51,32 @@ const PROJECT_PAGES = [
     shortPath: "/iron-grid/",
     icon: "/assets/projects/iron-grid/icon.png",
   },
+  {
+    slug: "iron-pulse",
+    name: "Iron Pulse: Run & Gun",
+    path: "/projects/iron-pulse/",
+    shortPath: "/iron-pulse/",
+    icon: "/assets/projects/iron-pulse/icon.png",
+  },
+];
+
+export const IRON_PULSE_TABS = [
+  {
+    id: "overview",
+    label: "Overview",
+    path: "/projects/iron-pulse/",
+    title: "Iron Pulse: Run & Gun — 32-Bit Arcade & 3D Bunker Action",
+    description:
+      "Iron Pulse: Run & Gun is a native Swift, SpriteKit & SceneKit 32-bit run-and-gun action game for iPhone, iPad, Mac, and Apple TV. Battle an evil AI uprising across 10 Earth Strongholds, 30 stages, 3D bunker breaches, 2–4 player Co-Op, 24 Game Center achievements, 4 leaderboards, and 15s highlight clips.",
+  },
+  {
+    id: "privacy",
+    label: "Privacy Policy",
+    path: "/projects/iron-pulse/privacy/",
+    title: "Privacy Policy & Support — Iron Pulse: Run & Gun",
+    description:
+      "Privacy policy, data practices, and support contact for Iron Pulse: Run & Gun on iOS, iPadOS, macOS, and tvOS. Zero personal data collection, zero ads, and zero third-party analytics.",
+  },
 ];
 
 export const IRON_GRID_TABS = [
@@ -4189,6 +4215,537 @@ export function renderIronGridPages(config = DEFAULT_CONFIG) {
   }));
 }
 
+function renderIronPulseShell(
+  tabId,
+  bodyHtml,
+  config = DEFAULT_CONFIG,
+  { extraBodyHtml = "", extraScriptHtml = "", jsonLd = null } = {},
+) {
+  const tabIndex = IRON_PULSE_TABS.findIndex((t) => t.id === tabId);
+  const tab = IRON_PULSE_TABS[tabIndex >= 0 ? tabIndex : 0];
+  const siteUrl = config.siteUrl.replace(/\/+$/, "");
+  const pageUrl = `${siteUrl}${tab.path}`;
+  const heroImageUrl = `${siteUrl}/assets/projects/iron-pulse/canyon-boss.png`;
+  const isOverview = tab.id === "overview";
+  const { header, footer } = renderSharedChrome({ activeProject: "iron-pulse" });
+
+  const tabsHtml = IRON_PULSE_TABS.map(
+    (item) =>
+      `          <a class="project-tab" href="${escapeHtml(item.path)}"${item.id === tab.id ? ' aria-current="page"' : ""}>${escapeHtml(item.label)}</a>`,
+  ).join("\n");
+
+  const brandHeading = isOverview
+    ? '<h1 class="page-title">Iron Pulse: Run &amp; Gun</h1>'
+    : '<p class="project-brand-title"><a href="/projects/iron-pulse/">Iron Pulse: Run &amp; Gun</a></p>';
+
+  const jsonLdTag = jsonLd
+    ? `\n    <script type="application/ld+json">${jsonLd}</script>`
+    : "";
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="${escapeHtml(tab.description)}" />
+    <meta name="author" content="Sergey Vilgelm" />
+    <link rel="canonical" href="${escapeHtml(pageUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sergey Vilgelm" />
+    <meta property="og:title" content="${escapeHtml(tab.title)}" />
+    <meta property="og:description" content="${escapeHtml(tab.description)}" />
+    <meta property="og:url" content="${escapeHtml(pageUrl)}" />
+    <meta property="og:image" content="${escapeHtml(heroImageUrl)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(tab.title)}" />
+    <meta name="twitter:description" content="${escapeHtml(tab.description)}" />
+    <meta name="twitter:image" content="${escapeHtml(heroImageUrl)}" />
+    <link href="/assets/favicon.ico" rel="shortcut icon" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="${escapeHtml(config.siteTitle)}"
+      href="/feed.xml"
+    />
+    <title>${escapeHtml(tab.title)} — Sergey Vilgelm</title>${jsonLdTag}${THEME_INIT_SCRIPT}
+    <style>${SHARED_BLOG_CSS}${PROJECT_PAGE_CSS}
+    </style>
+  </head>
+  <body>
+${header}
+    <main class="container">
+      <div class="breadcrumb">
+        <a href="/">&larr; Home</a>
+      </div>
+
+      <header class="project-header">
+        <div class="project-title-row">
+          <img
+            class="project-icon"
+            src="/assets/projects/iron-pulse/icon.png"
+            alt="Iron Pulse: Run &amp; Gun app icon"
+            width="56"
+            height="56"
+          />
+          <div>
+            ${brandHeading}
+            <div class="project-badges">
+              <span class="project-badge">v1.0</span>
+              <span class="project-badge">iPhone &bull; iPad &bull; Mac &bull; Apple TV</span>
+              <span class="project-badge">10 Earth Zones &bull; 30 Stages</span>
+              <span class="project-badge">2D Run &amp; Gun + 3D Bunkers</span>
+              <span class="project-badge">2&ndash;4P Rollback Co-Op</span>
+              <span class="project-badge">Zero Ads &amp; Tracking</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <nav class="project-tabs" aria-label="Iron Pulse sections">
+${tabsHtml}
+      </nav>
+
+${bodyHtml}
+    </main>${extraBodyHtml ? `\n${extraBodyHtml}` : ""}
+${footer}${THEME_TOGGLE_SCRIPT}${extraScriptHtml}${VIEW_COUNTER_SCRIPT}
+  </body>
+</html>
+`;
+}
+
+const IRON_PULSE_OVERVIEW_BODY_HTML = `      <section class="project-hero">
+        <p class="project-lead">
+          <strong>Iron Pulse: Run &amp; Gun</strong> is a native Swift, SpriteKit &amp;
+          SceneKit 32-bit arcade run-and-gun built for iPhone, iPad, Mac, and Apple TV.
+          Lead a 4-operator human resistance across <strong>10 Earth Strongholds</strong>
+          and <strong>30 campaign stages</strong> to shut down the rogue NEXUS AI
+          uprising &mdash; combining side-scrolling firefights, vertical waterfall
+          climbs, first-person 3D AI bunker breaches, bespoke multi-part bosses,
+          2&ndash;4 player deterministic rollback Co-Op, 24 Game Center medals,
+          4 global leaderboards, and 15-second highlight clips.
+        </p>
+
+        <div class="project-actions">
+          <a
+            class="btn btn-primary"
+            href="https://apps.apple.com/app/iron-pulse-run-gun/id6855280068"
+            target="_blank"
+            rel="noopener noreferrer"
+          >View on the App Store</a>
+          <a class="btn" href="#screenshots">View Screenshots</a>
+          <a class="btn" href="#features">Features</a>
+          <a class="btn" href="#controls">Platforms &amp; Controls</a>
+          <a class="btn" href="/projects/iron-pulse/privacy/">Privacy Policy</a>
+          <a class="btn" href="mailto:sergey@vilgelm.com?subject=Iron%20Pulse%20Support">Support</a>
+        </div>
+
+        <figure class="shot-figure">
+          <button
+            class="shot-trigger"
+            type="button"
+            data-lightbox-src="/assets/projects/iron-pulse/canyon-boss.png"
+            data-lightbox-alt="Iron Pulse: Run &amp; Gun Nevada Canyon boss battle featuring the armored Canyon Rail Juggernaut, overhead AI Supply Drone, and Resistance Marine firing across steel bridges"
+          >
+            <img
+              src="/assets/projects/iron-pulse/canyon-boss.png"
+              alt="Iron Pulse: Run &amp; Gun Nevada Canyon boss battle featuring the armored Canyon Rail Juggernaut, overhead AI Supply Drone, and Resistance Marine firing across steel bridges"
+              width="1520"
+              height="950"
+            />
+          </button>
+          <figcaption>
+            Sector 09 Nevada Canyon boss battle against the multi-part Canyon Rail
+            Juggernaut with an overhead AI Supply Drone carrying weapon drops.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="features" class="project-section">
+        <h2>Key Features</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>10 Earth Strongholds &amp; 3-Act Triad Campaign</h3>
+            <p>
+              Liberate the globe from Amazon Basin to the Antarctic NEXUS Citadel.
+              Every stronghold features a signature 3-part assault:
+              <strong>Perimeter Run &amp; Gun</strong>,
+              <strong>First-Person 3D AI Bunker Breach</strong>, and
+              <strong>Vertical Waterfall / Spire Ascent</strong> &mdash; with automatic
+              progress saving across all 30 sectors.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Bespoke Multi-Part 2D &amp; 3D Bosses</h3>
+            <p>
+              Every sector ends with a unique boss encounter &mdash; armored rail
+              juggernauts, hydro-serpents, orbital dreadnoughts, and 3D bunker
+              citadels with destructible turrets, shields, and articulated weapon
+              arms.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Heavy Arsenal &amp; 4 Resistance Operators</h3>
+            <p>
+              Shoot down rogue AI Supply Drones to grab <strong>Spread Shot</strong>,
+              <strong>Piercing Laser</strong>, <strong>Homing Missiles</strong>,
+              <strong>Arc Rail</strong>, <strong>Plasma Burst</strong>,
+              <strong>Rapid Machine Gun</strong>, <strong>EMP Nova</strong>, and
+              extra lives. Play as <strong>Marine</strong>, <strong>Cyber</strong>,
+              <strong>Trooper</strong>, or <strong>Orbital</strong> across
+              <strong>Easy, Medium, and Hard</strong> difficulty plus
+              <strong>Classic 88</strong> 1-Hit Kill mode.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>2&ndash;4 Player Rollback Co-Op (Online &amp; LAN)</h3>
+            <p>
+              Team up with up to 4 friends via <strong>Apple Game Center</strong> or
+              <strong>Local Wi-Fi</strong> (<code>MultipeerConnectivity</code>) on a
+              deterministic fixed-point GGPO-style rollback engine &mdash; zero
+              dedicated servers or subscriptions required.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>24 Resistance Medals &amp; 4 Global Leaderboards</h3>
+            <p>
+              Unlock <strong>24 achievements</strong> spanning Campaign, Hardcore,
+              Boss Mastery, Combat, and Co-Op Squad tiers, synced two-way with
+              <strong>Apple Game Center</strong> alongside <strong>4 global &amp;
+              friends leaderboards</strong> (Best Stage Score, Career Score, Robots
+              Scrapped, and Hard Mode Clears).
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Universal Apple Support &amp; 15s Highlight Clips</h3>
+            <p>
+              One native app across <strong>iPhone, iPad, Mac, and Apple TV</strong>
+              with crisp 32-bit parallax visuals, twin-stick touch controls,
+              <strong>PS5 / Xbox / MFi</strong> controllers, Mac
+              <strong>WASD + Mouse</strong> aiming, and opt-in 60fps
+              <strong>15-second ReplayKit highlight clips</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="screenshots" class="project-section">
+        <h2>Screenshots</h2>
+        <div class="screenshot-grid">
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/iron-pulse/bunker-3d-boss.png"
+              data-lightbox-alt="Iron Pulse first-person 3D AI Bunker Tunnel boss room showing the Iron Bastion Citadel, wall turrets, plasma volleys, laser sight, and 3D pulse rifle"
+            >
+              <img
+                src="/assets/projects/iron-pulse/bunker-3d-boss.png"
+                alt="Iron Pulse first-person 3D AI Bunker Tunnel boss room showing the Iron Bastion Citadel, wall turrets, plasma volleys, laser sight, and 3D pulse rifle"
+                loading="lazy"
+                width="1520"
+                height="950"
+              />
+            </button>
+            <figcaption>
+              First-person 3D AI Bunker Breach inside Sector Z01 &mdash; dodge
+              incoming plasma volleys, take cover, and shatter the Iron Bastion
+              Citadel core.
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/iron-pulse/waterfall-ascent.png"
+              data-lightbox-alt="Iron Pulse vertical Waterfall Ascent stage showing the Resistance Marine climbing moss stone ledges and firing past enemy plasma turrets"
+            >
+              <img
+                src="/assets/projects/iron-pulse/waterfall-ascent.png"
+                alt="Iron Pulse vertical Waterfall Ascent stage showing the Resistance Marine climbing moss stone ledges and firing past enemy plasma turrets"
+                loading="lazy"
+                width="1520"
+                height="950"
+              />
+            </button>
+            <figcaption>
+              Vertical Waterfall Ascent with roaring multi-layer cascades,
+              360&deg; manual aiming, brass shell casings, and heavy turret
+              crossfire.
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/iron-pulse/jungle-assault.png"
+              data-lightbox-alt="Iron Pulse Amazon Basin Sector 01 side-scrolling run-and-gun action across layered jungle temple ruins"
+            >
+              <img
+                src="/assets/projects/iron-pulse/jungle-assault.png"
+                alt="Iron Pulse Amazon Basin Sector 01 side-scrolling run-and-gun action across layered jungle temple ruins"
+                loading="lazy"
+                width="1520"
+                height="950"
+              />
+            </button>
+            <figcaption>
+              Amazon Basin Perimeter Assault with deep multi-layer parallax temple
+              ruins, foreground canopy framing, and rogue AI walker patrols.
+            </figcaption>
+          </figure>
+
+          <figure class="shot-figure">
+            <button
+              class="shot-trigger"
+              type="button"
+              data-lightbox-src="/assets/projects/iron-pulse/earth-map.png"
+              data-lightbox-alt="Iron Pulse Earth Tactical Campaign Map displaying 10 global strongholds, operator selection, Easy Medium Hard difficulty, Game Center Medals and Leaderboards, and 2-4P Co-Op"
+            >
+              <img
+                src="/assets/projects/iron-pulse/earth-map.png"
+                alt="Iron Pulse Earth Tactical Campaign Map displaying 10 global strongholds, operator selection, Easy Medium Hard difficulty, Game Center Medals and Leaderboards, and 2-4P Co-Op"
+                loading="lazy"
+                width="1520"
+                height="950"
+              />
+            </button>
+            <figcaption>
+              Global Earth Tactical Map with 10 liberatable strongholds, 4 playable
+              operators, Modern &amp; Classic 88 modes, difficulty selector, Medals,
+              and Leaderboards.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="controls" class="project-section">
+        <h2>Platforms &amp; Controls</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Input / Platform</th>
+                <th>Move &amp; Cover</th>
+                <th>Aim &amp; Fire</th>
+                <th>Jump / Swap / Pause</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>iPhone &amp; iPad (Touch)</strong></td>
+                <td>Left thumb stick (down to crouch/roll or take 3D cover)</td>
+                <td>Right thumb 360&deg; aim &amp; fire stick</td>
+                <td>On-screen <code>JUMP</code>, <code>SWAP</code> &amp; Pause</td>
+              </tr>
+              <tr>
+                <td><strong>Mac (Keyboard &amp; Mouse)</strong></td>
+                <td><code>WASD</code> (<code>S</code> crouch/cover)</td>
+                <td>Mouse cursor aim &amp; Left Click fire</td>
+                <td><code>W</code> / <code>Space</code> Jump &middot; <code>Q</code> Swap &middot; <code>Esc</code> Pause</td>
+              </tr>
+              <tr>
+                <td><strong>PS5 / Xbox / MFi Controller</strong></td>
+                <td>Left Stick or D-pad</td>
+                <td>Right Stick aim &middot; <code>R2</code> / <code>RT</code> / <code>&square;</code> Fire</td>
+                <td><code>&times;</code> / <code>A</code> Jump &middot; <code>L1</code> / <code>R1</code> Swap &middot; <code>Options</code> Pause</td>
+              </tr>
+              <tr>
+                <td><strong>Apple TV (Controller / Remote)</strong></td>
+                <td>Left Stick / Siri Remote directional pad</td>
+                <td>Right Stick / Fire button</td>
+                <td>Jump / Swap / <code>Menu</code> Pause</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="privacy" class="project-section">
+        <h2>Privacy Disclaimer</h2>
+        <div class="license-box">
+          <p>
+            <strong>Iron Pulse: Run &amp; Gun collects zero personal data.</strong>
+            The game is completely free to play with no accounts, no ads, no
+            in-app purchases, no third-party analytics, and no tracking of any kind.
+          </p>
+          <p>
+            Online Co-Op, 24 Achievements, and 4 Leaderboards run exclusively
+            through <strong>Apple Game Center</strong>, local Wi-Fi Co-Op
+            communicates strictly peer-to-peer on your local network via
+            <code>MultipeerConnectivity</code>, and optional 15-second highlight
+            clips use <strong>Apple ReplayKit</strong> locally on your device
+            only when you explicitly opt in (with microphone capture disabled).
+          </p>
+          <p>
+            Read the complete
+            <a href="/projects/iron-pulse/privacy/">Iron Pulse: Run &amp; Gun Privacy Policy &amp; Support</a>
+            page or reach out at
+            <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
+          </p>
+        </div>
+      </section>`;
+
+const IRON_PULSE_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="project-section doc-lead-section">
+        <h1>Privacy Policy &amp; Support</h1>
+        <p>
+          <strong>Effective Date:</strong> January 1, 2027 &middot;
+          <strong>Developer:</strong> Sergey Vilgelm (<code>com.svtools.ironpulse</code>)
+        </p>
+
+        <div class="docs-callout">
+          <p>
+            <strong>Summary:</strong> Iron Pulse: Run &amp; Gun does not collect, sell,
+            rent, or transmit any personal data. The game contains no advertisements,
+            no in-app purchases, no third-party analytics, no crash-reporting SDKs,
+            and no behavioral tracking.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>1. Data We Do Not Collect</h3>
+          <p>
+            Iron Pulse does not operate any backend servers and does not collect
+            personal information such as your name, email address, location,
+            contacts, advertising identifiers (IDFA), usage telemetry, or device
+            fingerprints.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>2. Apple Game Center (Co-Op, Achievements &amp; Leaderboards)</h3>
+          <p>
+            When you play online Co-Op with friends, sync achievements, or view
+            global and friends leaderboards, Iron Pulse uses Apple&rsquo;s
+            <strong>GameKit / Game Center</strong> framework. Your Game Center
+            display name, match sessions, achievements, and leaderboard scores
+            are managed directly by Apple under
+            <a href="https://www.apple.com/legal/privacy/">Apple&rsquo;s Privacy Policy</a>.
+            Iron Pulse never stores or transmits your Game Center information to
+            any third-party server.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>3. Local Wi-Fi Co-Op Multiplayer</h3>
+          <p>
+            When hosting or joining a local Co-Op mission, Iron Pulse requests
+            macOS/iOS Local Network permission to discover nearby players over
+            your local Wi-Fi network using Apple&rsquo;s
+            <code>MultipeerConnectivity</code> framework (Bonjour service
+            <code>_ironpulse-lan</code>). Gameplay inputs are exchanged strictly
+            peer-to-peer between participating devices on your local network and
+            never leave your network.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>4. Optional 15-Second Highlight Clips (ReplayKit &amp; Photos)</h3>
+          <p>
+            Highlight clip buffering is <strong>disabled by default</strong> and
+            only runs when you explicitly enable it on the Earth Map. When
+            enabled, Iron Pulse uses Apple&rsquo;s <strong>ReplayKit</strong>
+            framework to maintain a local rolling 15-second video buffer of
+            gameplay with microphone capture disabled. Exported clips are saved
+            strictly on your own device inside the app&rsquo;s local storage and
+            are only shared or saved to your Photos library if you explicitly
+            choose to do so via the system Share Sheet.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>5. On-Device Preferences &amp; Campaign Progress</h3>
+          <p>
+            Your campaign progress (cleared strongholds and sectors), selected
+            operator, difficulty, audio and clip settings, and offline medal
+            progress are stored locally on your device via standard Apple
+            <code>UserDefaults</code> / app storage. Deleting the app removes
+            this local data from your device.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>6. Children&rsquo;s Privacy</h3>
+          <p>
+            Because Iron Pulse does not collect any personal information from any
+            user, it does not knowingly collect personal information from
+            children under 13 (or the applicable minimum age in your
+            jurisdiction).
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>7. Changes to This Policy &amp; Support Contact</h3>
+          <p>
+            If Iron Pulse&rsquo;s privacy practices ever change in a future
+            update, this page will be updated with a new effective date before
+            the update is released.
+          </p>
+          <p>
+            For technical support, bug reports, or privacy questions, contact
+            <a href="mailto:sergey@vilgelm.com">sergey@vilgelm.com</a>.
+          </p>
+        </div>
+      </section>`;
+
+const IRON_PULSE_TAB_BODIES = {
+  overview: IRON_PULSE_OVERVIEW_BODY_HTML,
+  privacy: IRON_PULSE_PRIVACY_BODY_HTML,
+};
+
+export function renderIronPulseTabPageHtml(tabId, config = DEFAULT_CONFIG) {
+  const bodyHtml = IRON_PULSE_TAB_BODIES[tabId];
+  if (!bodyHtml) {
+    throw new Error(`Unknown Iron Pulse tab: ${tabId}`);
+  }
+  if (tabId === "overview") {
+    const siteUrl = config.siteUrl.replace(/\/+$/, "");
+    const pageUrl = `${siteUrl}/projects/iron-pulse/`;
+    const heroImageUrl = `${siteUrl}/assets/projects/iron-pulse/canyon-boss.png`;
+    const tab = IRON_PULSE_TABS[0];
+    const jsonLd = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      name: "Iron Pulse: Run & Gun",
+      applicationCategory: "Game",
+      gamePlatform: ["iOS", "iPadOS", "macOS", "tvOS"],
+      operatingSystem: "iOS, iPadOS, macOS, tvOS",
+      playMode: ["SinglePlayer", "CoOp", "MultiPlayer"],
+      url: pageUrl,
+      installUrl: "https://apps.apple.com/app/iron-pulse-run-gun/id6855280068",
+      downloadUrl: "https://apps.apple.com/app/iron-pulse-run-gun/id6855280068",
+      image: heroImageUrl,
+      description: tab.description,
+      author: {
+        "@type": "Person",
+        name: "Sergey Vilgelm",
+        url: `${siteUrl}/`,
+      },
+    }).replaceAll("<", "\\u003c");
+
+    return renderIronPulseShell("overview", bodyHtml, config, {
+      extraBodyHtml: MESHWATCH_OVERVIEW_EXTRA_BODY,
+      extraScriptHtml: IRON_GRID_OVERVIEW_EXTRA_SCRIPT,
+      jsonLd,
+    });
+  }
+
+  return renderIronPulseShell(tabId, bodyHtml, config);
+}
+
+export function renderIronPulsePageHtml(config = DEFAULT_CONFIG) {
+  return renderIronPulseTabPageHtml("overview", config);
+}
+
+export function renderIronPulsePages(config = DEFAULT_CONFIG) {
+  return IRON_PULSE_TABS.map((tab) => ({
+    ...tab,
+    html: renderIronPulseTabPageHtml(tab.id, config),
+  }));
+}
+
 export function renderPostPageHtml(post, config = DEFAULT_CONFIG) {
   const title = escapeHtml(post.title);
   const postUrl = getPostUrl(post, config);
@@ -4600,6 +5157,11 @@ export function generateSitemapXml(posts, config = DEFAULT_CONFIG) {
       priority: "0.80",
     })),
     ...IRON_GRID_TABS.filter((tab) => tab.id !== "overview").map((tab) => ({
+      loc: `${siteUrl}${tab.path}`,
+      changefreq: "monthly",
+      priority: "0.80",
+    })),
+    ...IRON_PULSE_TABS.filter((tab) => tab.id !== "overview").map((tab) => ({
       loc: `${siteUrl}${tab.path}`,
       changefreq: "monthly",
       priority: "0.80",
@@ -5024,6 +5586,22 @@ export async function buildSite({
   fs.writeFileSync(
     path.join(ironGridShortDir, "index.html"),
     renderRedirectHtml("/projects/iron-grid/"),
+    "utf8",
+  );
+
+  // Write dedicated Iron Pulse pages (/projects/iron-pulse/* tabs + /iron-pulse/ redirect)
+  for (const page of renderIronPulsePages(config)) {
+    const relDir = page.path.replace(/^\/+|\/+$/g, "");
+    const pageDir = path.join(resolvedOutDir, relDir);
+    fs.mkdirSync(pageDir, { recursive: true });
+    fs.writeFileSync(path.join(pageDir, "index.html"), page.html, "utf8");
+  }
+
+  const ironPulseShortDir = path.join(resolvedOutDir, "iron-pulse");
+  fs.mkdirSync(ironPulseShortDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(ironPulseShortDir, "index.html"),
+    renderRedirectHtml("/projects/iron-pulse/"),
     "utf8",
   );
 

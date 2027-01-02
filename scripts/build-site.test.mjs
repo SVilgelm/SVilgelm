@@ -24,6 +24,8 @@ import {
   renderCvRedirectHtml,
   renderIronGridPageHtml,
   renderIronGridTabPageHtml,
+  renderIronPulsePageHtml,
+  renderIronPulseTabPageHtml,
   renderMeshwatchPageHtml,
   renderMeshwatchTabPageHtml,
   renderPostPageHtml,
@@ -405,6 +407,55 @@ test("renderIronGridPageHtml and privacy tab render overview, screenshots, and p
   assert.match(privacy, /sergey@vilgelm\.com/);
 });
 
+test("renderIronPulsePageHtml and privacy tab render overview, screenshots, and privacy policy", () => {
+  const overview = renderIronPulsePageHtml();
+  assert.match(
+    overview,
+    /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/iron-pulse\/" \/>/,
+  );
+  assert.match(
+    overview,
+    /<meta property="og:image" content="https:\/\/vilgelm\.com\/assets\/projects\/iron-pulse\/canyon-boss\.png" \/>/,
+  );
+  assert.match(overview, /"@type":"VideoGame"/);
+  assert.match(overview, /https:\/\/apps\.apple\.com\/app\/iron-pulse-run-gun\/id6855280068/);
+  assert.match(overview, /<h1 class="page-title">Iron Pulse: Run &amp; Gun<\/h1>/);
+  assert.match(overview, /\/assets\/projects\/iron-pulse\/canyon-boss\.png/);
+  assert.match(overview, /\/assets\/projects\/iron-pulse\/bunker-3d-boss\.png/);
+  assert.match(overview, /\/assets\/projects\/iron-pulse\/waterfall-ascent\.png/);
+  assert.match(overview, /\/assets\/projects\/iron-pulse\/jungle-assault\.png/);
+  assert.match(overview, /\/assets\/projects\/iron-pulse\/earth-map\.png/);
+  assert.match(overview, /Privacy Disclaimer/);
+  assert.match(overview, /Iron Pulse: Run &amp; Gun collects zero personal data/);
+  assert.match(
+    overview,
+    /class="project-tab" href="\/projects\/iron-pulse\/" aria-current="page">Overview<\/a>/,
+  );
+  assert.match(
+    overview,
+    /class="project-tab" href="\/projects\/iron-pulse\/privacy\/">Privacy Policy<\/a>/,
+  );
+  assert.match(
+    overview,
+    /href="\/projects\/iron-pulse\/" aria-current="page"><img class="dropdown-icon" src="\/assets\/projects\/iron-pulse\/icon\.png" alt="" width="20" height="20" \/>Iron Pulse: Run &amp; Gun<\/a>/,
+  );
+
+  const privacy = renderIronPulseTabPageHtml("privacy");
+  assert.match(
+    privacy,
+    /<link rel="canonical" href="https:\/\/vilgelm\.com\/projects\/iron-pulse\/privacy\/" \/>/,
+  );
+  assert.match(
+    privacy,
+    /class="project-tab" href="\/projects\/iron-pulse\/privacy\/" aria-current="page">Privacy Policy<\/a>/,
+  );
+  assert.match(privacy, /id="privacy-policy"/);
+  assert.match(privacy, /Apple Game Center/);
+  assert.match(privacy, /MultipeerConnectivity/);
+  assert.match(privacy, /ReplayKit/);
+  assert.match(privacy, /sergey@vilgelm\.com/);
+});
+
 test("renderCvRedirectHtml tracks /cv view and redirects to /SergeyVilgelmCV.pdf", () => {
   const html = renderCvRedirectHtml();
   assert.match(
@@ -591,7 +642,7 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.equal(summary.homepagePosts, 3);
     assert.equal(summary.postPages, 4);
     assert.equal(summary.tagPages, 2);
-    assert.equal(summary.projectPages, 2);
+    assert.equal(summary.projectPages, 3);
     assert.equal(summary.feedPosts, 4);
     assert.equal(summary.pinnedProjects, 1);
 
@@ -619,6 +670,8 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.match(builtIndex, /class="dropdown-icon"[\s\S]*src="\/assets\/projects\/meshwatch\/icon\.png"/);
     assert.match(builtIndex, /href="\/projects\/iron-grid\/"/);
     assert.match(builtIndex, /class="dropdown-icon"[\s\S]*src="\/assets\/projects\/iron-grid\/icon\.png"/);
+    assert.match(builtIndex, /href="\/projects\/iron-pulse\/"/);
+    assert.match(builtIndex, /class="dropdown-icon"[\s\S]*src="\/assets\/projects\/iron-pulse\/icon\.png"/);
     assert.match(builtIndex, /class="nav-sponsor"[\s\S]*href="https:\/\/github\.com\/sponsors\/SVilgelm"/);
     assert.doesNotMatch(builtIndex, /Public Keys/);
     assert.match(builtIndex, /<dt>Keys<\/dt>/);
@@ -669,6 +722,8 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/meshwatch\/mcp\/<\/loc>/);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/iron-grid\/<\/loc>/);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/iron-grid\/privacy\/<\/loc>/);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/iron-pulse\/<\/loc>/);
+    assert.match(builtSitemap, /https:\/\/vilgelm\.com\/projects\/iron-pulse\/privacy\/<\/loc>/);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/4-article-4\//);
     assert.match(builtSitemap, /https:\/\/vilgelm\.com\/blog\/tag\/rust\/<\/loc>/);
 
@@ -723,6 +778,40 @@ test("buildSite generates full blog pages, archive, sitemap, RSS, and limits hom
       assert.equal(
         fs.existsSync(
           path.join(tmpOut, "assets", "projects", "iron-grid", asset),
+        ),
+        true,
+      );
+    }
+
+    // /projects/iron-pulse/* pages, /iron-pulse/ redirect, and screenshot assets
+    const ironPulsePage = fs.readFileSync(
+      path.join(tmpOut, "projects", "iron-pulse", "index.html"),
+      "utf8",
+    );
+    assert.match(ironPulsePage, /<h1 class="page-title">Iron Pulse: Run &amp; Gun<\/h1>/);
+    assert.match(ironPulsePage, /canyon-boss\.png/);
+    assert.match(ironPulsePage, /Privacy Disclaimer/);
+    const ironPulsePrivacy = fs.readFileSync(
+      path.join(tmpOut, "projects", "iron-pulse", "privacy", "index.html"),
+      "utf8",
+    );
+    assert.match(ironPulsePrivacy, /Privacy Policy &amp; Support/);
+    const ironPulseRedirect = fs.readFileSync(
+      path.join(tmpOut, "iron-pulse", "index.html"),
+      "utf8",
+    );
+    assert.match(ironPulseRedirect, /url=\/projects\/iron-pulse\//);
+    for (const asset of [
+      "icon.png",
+      "canyon-boss.png",
+      "bunker-3d-boss.png",
+      "waterfall-ascent.png",
+      "jungle-assault.png",
+      "earth-map.png",
+    ]) {
+      assert.equal(
+        fs.existsSync(
+          path.join(tmpOut, "assets", "projects", "iron-pulse", asset),
         ),
         true,
       );
