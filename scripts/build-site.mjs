@@ -4563,13 +4563,43 @@ const IRON_PULSE_OVERVIEW_BODY_HTML = `      <section class="project-hero">
         </div>
       </section>
 
+      <section id="editions" class="project-section">
+        <h2>Free Starter &amp; Full Edition</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>Free Starter (Included)</h3>
+            <p>
+              Download and play for free: the complete <strong>30-Stage Solo
+              Campaign</strong> across all 10 Earth Strongholds (2D Run &amp; Gun,
+              3D AI Bunker Tunnels, and Vertical Waterfall Ascents), all 4
+              Resistance Operators, <strong>2-Player Online Co-Op</strong> via
+              Game Center (you + 1 friend), <strong>24 Resistance Medals</strong>,
+              <strong>15-second Highlight Clips</strong>, and full Touch,
+              Controller, Keyboard/Mouse, and Apple TV support.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>Full Edition ($2.99 One-Time Unlock)</h3>
+            <p>
+              One-time App Store purchase (no subscription, with
+              <strong>Family Sharing</strong> across iPhone, iPad, Mac &amp;
+              Apple TV) unlocking <strong>3&ndash;4 Player Online Co-Op</strong>
+              squads, <strong>Local Wi-Fi Co-Op</strong> (Host &amp; Join over
+              LAN), and all <strong>4 Global &amp; Friends Game Center
+              Leaderboards</strong> (Best Stage Score, Career Score, Robots
+              Scrapped, and Hard Mode Clears).
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section id="privacy" class="project-section">
         <h2>Privacy Disclaimer</h2>
         <div class="license-box">
           <p>
             <strong>Iron Pulse: Run &amp; Gun collects zero personal data.</strong>
-            The game is completely free to play with no accounts, no ads, no
-            in-app purchases, no third-party analytics, and no tracking of any kind.
+            There are no accounts to create, no ads, no third-party analytics,
+            and no tracking of any kind.
           </p>
           <p>
             Online Co-Op, 24 Achievements, and 4 Leaderboards run exclusively
@@ -4599,8 +4629,8 @@ const IRON_PULSE_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="
           <p>
             <strong>Summary:</strong> Iron Pulse: Run &amp; Gun does not collect, sell,
             rent, or transmit any personal data. The game contains no advertisements,
-            no in-app purchases, no third-party analytics, no crash-reporting SDKs,
-            and no behavioral tracking.
+            no third-party analytics, no crash-reporting SDKs, and no behavioral
+            tracking.
           </p>
         </div>
 
@@ -4656,7 +4686,17 @@ const IRON_PULSE_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="
         </div>
 
         <div class="doc-subsection">
-          <h3>5. On-Device Preferences &amp; Campaign Progress</h3>
+          <h3>5. In-App Purchases (Apple StoreKit 2)</h3>
+          <p>
+            The optional one-time <strong>Iron Pulse Full Edition</strong> unlock
+            ($2.99) is processed entirely by Apple through <strong>StoreKit 2</strong>.
+            Iron Pulse verifies signed Apple entitlements on-device and never sees,
+            receives, or stores your payment details or Apple Account information.
+          </p>
+        </div>
+
+        <div class="doc-subsection">
+          <h3>6. On-Device Preferences &amp; Campaign Progress</h3>
           <p>
             Your campaign progress (cleared strongholds and sectors), selected
             operator, difficulty, audio and clip settings, and offline medal
@@ -4667,7 +4707,7 @@ const IRON_PULSE_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="
         </div>
 
         <div class="doc-subsection">
-          <h3>6. Children&rsquo;s Privacy</h3>
+          <h3>7. Children&rsquo;s Privacy</h3>
           <p>
             Because Iron Pulse does not collect any personal information from any
             user, it does not knowingly collect personal information from
@@ -4677,7 +4717,7 @@ const IRON_PULSE_PRIVACY_BODY_HTML = `      <section id="privacy-policy" class="
         </div>
 
         <div class="doc-subsection">
-          <h3>7. Changes to This Policy &amp; Support Contact</h3>
+          <h3>8. Changes to This Policy &amp; Support Contact</h3>
           <p>
             If Iron Pulse&rsquo;s privacy practices ever change in a future
             update, this page will be updated with a new effective date before
